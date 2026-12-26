@@ -10,17 +10,16 @@ import sharp from 'sharp'
 import { Projects } from './collections/Projects'
 import { Screens } from './collections/Screens'
 import { Users } from './collections/Users'
+import { CMS, DATABASE } from './cms/on'
 import { migrations } from './migrations'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-if (!process.env.PAYLOAD_SECRET) throw new Error('PAYLOAD_SECRET is not set. Copy .env.example to .env and fill it in.')
-
-const database = process.env.DATABASE_URL ?? 'file:./data/syntex.db'
 // SQLite creates the file, but not the folder it goes in.
-if (database.startsWith('file:')) mkdirSync(path.dirname(database.slice(5)), { recursive: true })
+if (CMS && DATABASE.startsWith('file:')) mkdirSync(path.dirname(DATABASE.slice(5)), { recursive: true })
 
 export default buildConfig({
-  secret: process.env.PAYLOAD_SECRET,
+  // Payload refuses to start with an empty secret, so a closed CMS cannot be opened by accident.
+  secret: CMS ? process.env.PAYLOAD_SECRET! : '',
   admin: {
     user: Users.slug,
     theme: 'dark',
@@ -41,7 +40,7 @@ export default buildConfig({
   collections: [Projects, Screens, Users],
   editor: lexicalEditor(),
   db: sqliteAdapter({
-    client: { url: database },
+    client: { url: DATABASE },
     idType: 'uuid',
     push: false,
     migrationDir: path.resolve(here, 'migrations'),

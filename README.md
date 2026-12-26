@@ -59,4 +59,6 @@ Rooyin, the dotted display face, is under the SIL Open Font License. See `public
 
 ## Hosting
 
-The app needs a Node server with a disk that persists, because the database and the uploads are files. On a serverless host, switch to a hosted database and object storage (Payload has adapters for both).
+The public site runs anywhere Next.js does, with no settings. Vercel deploys every push to the default branch.
+
+The CMS needs `PAYLOAD_SECRET` and a disk that persists, because the database and the uploads are files. Without them `/admin` and `/api` stay closed (`src/cms/on.ts`). To run it on Vercel, switch to a hosted database and object storage first (Payload has adapters for both).
