@@ -1,10 +1,9 @@
 import { copy, digits, EMAIL, type Lang, PHONE } from '@/content/copy'
 import { home } from '@/content/home'
-import { Finish } from './home/Finish'
+import { CopyMail } from './home/CopyMail'
+import { Ending } from './home/Ending'
 import { Flight } from './home/Flight'
 import { Opening } from './home/Opening'
-import { Gather } from './home/Pixels'
-import { Rules } from './home/Rules'
 import { Steps } from './home/Steps'
 import { Wave } from './home/Wave'
 import { Words } from './home/Words'
@@ -40,16 +39,9 @@ export function Home({ lang }: { lang: Lang }) {
       </Opening>
       <Steps t={t} />
 
-      <Wave to="dark" />
+      <Wave />
       <Flight rows={t.flight.rows} title={t.flight.title} />
-      <Wave to="light" />
-
-      <Rules t={t} rtl={lang === 'fa'} />
-
-      <Wave to="dark" />
-      <Gather a={t.gather.a} b={t.gather.b} />
-
-      <Finish>
+      <Ending a={t.gather.a} b={t.gather.b}>
         <Words text={`${c.contact.before} ${c.contact.last} ${c.contact.after}`.trim()} />
         <p className="reachus">
           <a className="gold" href={`mailto:${EMAIL}`}>
@@ -60,11 +52,12 @@ export function Home({ lang }: { lang: Lang }) {
           <a dir="ltr" href={`mailto:${EMAIL}`}>
             {EMAIL}
           </a>
+          <CopyMail mail={EMAIL} label={c.copyMail} done={c.copied} />
           <a dir="ltr" href={PHONE.href}>
             {digits(lang, PHONE.text)}
           </a>
         </p>
-      </Finish>
+      </Ending>
       <Scenes />
     </main>
   )

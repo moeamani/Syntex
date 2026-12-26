@@ -75,7 +75,6 @@ export function Bar({ lang }: { lang: Lang }) {
   const links = [
     { href: `/${lang}#services`, text: home[lang].nav.services },
     { href: `/${lang}#process`, text: home[lang].nav.process },
-    { href: `/${lang}#rules`, text: home[lang].nav.rules },
   ]
   return (
     <header>

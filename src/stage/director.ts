@@ -14,14 +14,13 @@ type Shot = { form: string; spec: PoseSpec; pose: Pose }
 type Caption = { el: HTMLElement; a: number; b: number }
 
 const FILES = { car: '/stage/car.bin', screen: '/stage/screen.dots', phone: '/stage/phone.dots' }
-const STORE = 'syntex-calm'
 const PLACE = 'syntex-place'
 
 /** Browsers with storage turned off throw on every access. The site works the same without it. */
-function stored(kind: 'localStorage' | 'sessionStorage', key: string, value?: string) {
+function stored(key: string, value?: string) {
   try {
-    if (value === undefined) return window[kind].getItem(key)
-    window[kind].setItem(key, value)
+    if (value === undefined) return sessionStorage.getItem(key)
+    sessionStorage.setItem(key, value)
   } catch {
     // nothing to remember then
   }
@@ -96,7 +95,7 @@ export class Director {
 
   constructor(private canvas: HTMLCanvasElement) {
     gsap.registerPlugin(ScrollTrigger, SplitText)
-    this.calm = this.motion.matches || stored('localStorage', STORE) === '1'
+    this.calm = this.motion.matches
     try {
       this.engine = new Engine(canvas, matchMedia('(max-width: 820px)').matches)
       const e = this.engine
@@ -189,11 +188,11 @@ export class Director {
     document.cookie = `syntex-lang=${lang};path=/;max-age=31536000;samesite=lax`
     const parts = [...(this.main?.children ?? [])] as HTMLElement[]
     const i = parts.findLastIndex((p) => this.top(p) <= scrollY + 1)
-    if (i >= 0) stored('sessionStorage', PLACE, JSON.stringify([i, (scrollY - this.top(parts[i])) / parts[i].offsetHeight]))
+    if (i >= 0) stored(PLACE, JSON.stringify([i, (scrollY - this.top(parts[i])) / parts[i].offsetHeight]))
   }
   private returnToPlace(main: HTMLElement) {
-    const saved = stored('sessionStorage', PLACE)
-    stored('sessionStorage', PLACE, '')
+    const saved = stored(PLACE)
+    stored(PLACE, '')
     const target = location.hash && document.getElementById(location.hash.slice(1))
     let y: number | null = null
     if (saved) {
@@ -356,10 +355,9 @@ export class Director {
     else scrollTo(0, y)
   }
 
-  setCalm(v: boolean, save = false) {
+  setCalm(v: boolean) {
     this.calm = v
     document.documentElement.classList.toggle('calm', v)
-    if (save) stored('localStorage', STORE, v ? '1' : '0')
     this.lenis?.destroy()
     this.lenis = null
     if (!v) {

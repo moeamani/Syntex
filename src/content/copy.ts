@@ -17,7 +17,8 @@ export type Copy = {
   other: string
   book: string
   contact: { before: string; last: string; after: string }
-  calm: string
+  copyMail: string
+  copied: string
   study: { next: string; others: string; contents: string }
   missing: { title: string; text: string; back: string }
 }
@@ -33,7 +34,8 @@ export const copy: Record<Lang, Copy> = {
     other: 'فارسی',
     book: 'Book a consultation',
     contact: { before: 'Tell us what you have', last: 'so far', after: '' },
-    calm: 'Reduce motion',
+    copyMail: 'Copy email',
+    copied: 'Copied',
     study: { next: 'Next project', others: 'More of our work', contents: 'The screens' },
     missing: { title: 'This page is not here.', text: 'It may have moved, or the address has a typo.', back: 'Back to the home page' },
   },
@@ -47,7 +49,8 @@ export const copy: Record<Lang, Copy> = {
     other: 'English',
     book: 'درخواست مشاوره',
     contact: { before: 'هر چه تا', last: 'اینجا', after: 'دارید، بگویید' },
-    calm: 'کم‌کردن حرکت',
+    copyMail: 'کپی ایمیل',
+    copied: 'کپی شد',
     study: { next: 'پروژهٔ بعدی', others: 'بقیهٔ نمونه‌کارها', contents: 'صفحه‌ها' },
     missing: { title: 'این صفحه اینجا نیست.', text: 'شاید جابه‌جا شده یا نشانی اشتباه نوشته شده است.', back: 'برگشت به صفحهٔ اصلی' },
   },

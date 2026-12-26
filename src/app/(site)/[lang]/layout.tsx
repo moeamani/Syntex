@@ -11,7 +11,6 @@ import type { Metadata, Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { Bar } from '@/components/Bar'
-import { Footer } from '@/components/Footer'
 import { Stage } from '@/components/Stage'
 import { copy, dirOf, isLang, LANGS } from '@/content/copy'
 import { SITE } from '@/content/site'
@@ -54,7 +53,6 @@ export default async function Layout({ children, params }: { children: ReactNode
         <Stage />
         <Bar lang={lang} />
         {children}
-        <Footer lang={lang} />
       </body>
     </html>
   )

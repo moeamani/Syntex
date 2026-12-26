@@ -11,9 +11,7 @@ export type HomeCopy = {
   example: string
   demo: { to: string; team: string; message: string; inbox: string; questions: string[]; draft: string; asked: string; answer: string; sources: string; list: string[]; edit: string; send: string; person: string; address: string; product: string; sent: string; ready: string }
   gather: { a: string; b: [string, string] }
-  nav: { services: string; process: string; rules: string }
-  rules: { title: string; soft: string; items: { title: string; text: string }[] }
-  footer: { services: string; list: string[]; pages: string; contact: string }
+  nav: { services: string; process: string }
 }
 
 export const home: Record<Lang, HomeCopy> = {
@@ -48,16 +46,7 @@ export const home: Record<Lang, HomeCopy> = {
       edit: 'Edit', send: 'Send', person: 'A person reviews every answer', address: 'student-office.example', product: 'Student office', sent: 'Message sent', ready: 'Ready to try',
     },
     gather: { a: 'Design, code, search, marketing.', b: ['One team.', 'You explain your idea once.'] },
-    nav: { services: 'Services', process: 'Process', rules: 'Our AI rules' },
-    rules: {
-      title: 'Three rules', soft: 'for every AI feature we design.',
-      items: [
-        { title: 'Start with the job', text: 'AI goes where it saves someone work. Some screens don’t need it.' },
-        { title: 'Show the source', text: 'People can see where an answer came from, and check it.' },
-        { title: 'People decide', text: 'The product suggests. A person has the last word.' },
-      ],
-    },
-    footer: { services: 'Services', list: ['Product design', 'Front-end', 'Back-end', 'SEO', 'Marketing'], pages: 'Pages', contact: 'Contact' },
+    nav: { services: 'Services', process: 'Process' },
   },
   fa: {
     talk: 'تماس با ما',
@@ -90,15 +79,6 @@ export const home: Record<Lang, HomeCopy> = {
       edit: 'ویرایش', send: 'ارسال', person: 'هر جواب را یک نفر بررسی می‌کند', address: 'student-office.example', product: 'ادارهٔ آموزش', sent: 'پیام فرستاده شد', ready: 'آمادهٔ امتحان',
     },
     gather: { a: 'طراحی، کد، سئو، مارکتینگ.', b: ['یک تیم.', 'ایده‌تان را یک بار توضیح می‌دهید.'] },
-    nav: { services: 'خدمات', process: 'روند کار', rules: 'قاعده‌های ما' },
-    rules: {
-      title: 'سه قاعده', soft: 'برای هر قابلیت هوش مصنوعی.',
-      items: [
-        { title: 'اول، خود کار', text: 'هوش مصنوعی جایی می‌آید که از کار کسی کم کند. بعضی صفحه‌ها لازمش ندارند.' },
-        { title: 'منبع پیداست', text: 'کاربر می‌بیند جواب از کجا آمده و می‌تواند بررسی‌اش کند.' },
-        { title: 'تصمیم با آدم‌هاست', text: 'محصول پیشنهاد می‌دهد؛ حرف آخر را آدم می‌زند.' },
-      ],
-    },
-    footer: { services: 'خدمات', list: ['طراحی محصول', 'فرانت‌اند', 'بک‌اند', 'سئو', 'مارکتینگ'], pages: 'صفحه', contact: 'تماس' },
+    nav: { services: 'خدمات', process: 'روند کار' },
   },
 }

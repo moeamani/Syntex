@@ -38,7 +38,7 @@ Visitors never receive the original screenshot, only the dots made from it (`src
 | `src/content/home.ts`, `copy.ts` | Every word on the site, in both languages |
 | `src/content/marks.ts` | The department logos, exactly as exported from Figma |
 | `src/content/pixel.ts` | The pixel logo from Figma, square by square |
-| `src/components/home` | The scenes of the home page: the opening (ring, outlines, folding logos), slabs of light, process demo, the three rules |
+| `src/components/home` | The scenes of the home page: the opening (ring, outlines, folding logos), slabs of light, process demo, the ring at the end |
 | `src/content/site.ts` | `SHOW_PROJECTS` puts client projects from the CMS on the public site. Off for now |
 | `src/collections`, `src/cms` | The CMS and the screenshot to dots converter |
 | `src/stage/director.ts` | Case studies: scroll position to scene, and the journey of the dots between pages |
