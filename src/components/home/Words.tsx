@@ -1,8 +1,8 @@
 'use client'
 import { type ComponentProps, useEffect, useRef } from 'react'
 
-/** Text that comes into focus word by word. Words stay whole, so Persian letters keep their joins. */
-export function Words({ as: Tag = 'h2', text, soft, ...rest }: { as?: 'h2' | 'p' | 'h3'; text: string; soft?: string } & Omit<ComponentProps<'h2'>, 'ref'>) {
+/** Text that comes into focus word by word, with one part in pixel letters. Words stay whole, so Persian letters keep their joins. */
+export function Words({ as: Tag = 'h2', text, last, after, ...rest }: { as?: 'h2' | 'p' | 'h3'; text: string; last?: string; after?: string } & Omit<ComponentProps<'h2'>, 'ref'>) {
   const ref = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const el = ref.current!
@@ -24,7 +24,12 @@ export function Words({ as: Tag = 'h2', text, soft, ...rest }: { as?: 'h2' | 'p'
   return (
     <Tag ref={ref} {...rest} className={`words ${rest.className ?? ''}`}>
       {split(text)}
-      {soft && <span>{split(soft)}</span>}
+      {last && (
+        <i style={{ '--i': i++ } as React.CSSProperties}>
+          <em className="px dots">{last}</em>{' '}
+        </i>
+      )}
+      {after && split(after)}
     </Tag>
   )
 }

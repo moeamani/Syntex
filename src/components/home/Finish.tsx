@@ -1,33 +1,38 @@
 'use client'
 import { type ReactNode, useRef } from 'react'
-import { clamp, pace, smooth, useFrame, usePointer } from './draw'
-import { Mark } from './Mark'
+import { glow, type MarkName, MARKS } from '@/content/marks'
+import { clamp, pace, useFrame, usePointer } from './draw'
+
+const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255)
+const COLORS = (Object.keys(MARKS) as MarkName[]).filter((m) => m !== 'backend').map(glow)
+/** How far before the contact the circle starts to rise, in screens. The pixel logo is still standing then. */
+const EARLY = 1.45
 
 const VERT = `#version 300 es
 void main(){ int i=gl_VertexID; gl_Position=vec4(i==1?3.:-1.,i==2?3.:-1.,0.,1.); }`
 const FRAG = `#version 300 es
-precision highp float; uniform vec2 R,lean; uniform vec4 K; uniform vec3 P; uniform float D,on,t,round_; out vec4 o;
-float h2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-float box(vec2 q,vec2 b,float r){ vec2 d=abs(q)-b+r; return length(max(d,0.))+min(max(d.x,d.y),0.)-r; }
-// From the page's black through gold to the white heart of the light.
-vec3 ramp(float i){ vec3 c=mix(vec3(.0706),vec3(.37,.245,.025),smoothstep(0.,.42,i)); c=mix(c,vec3(.867,.694,.165),smoothstep(.22,.98,i)); return mix(c,vec3(1.,.962,.82),smoothstep(.86,2.1,i)); }
-// The lamps on both sides of the card, at height y. ax is how far outside its edge.
-float sides(float y,float ax,float s,float h){ float far=max(ax,0.)/h; float mid=-.03+lean.y*.05+.018*sin(t*.42+s*1.7); float w=(.205-.075*smoothstep(0.,.75,far)+.014*sin(t*.6+s*2.4))*mix(.25,1.,on);
-  float v=(y/h-mid)/w; return (1.75*exp(-v*v*1.15)*(.78+.22*smoothstep(.0,.3,far))+.4*exp(-v*v*.17))*(1.+.22*s*lean.x)*smoothstep(-.4,.0,ax/h); }
-void main(){ vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/D,q=p-K.xy; float h=K.w*2.,d=box(q,K.zw,round_),ax=abs(q.x)-K.z,s=sign(q.x),v=q.y/h+.5; vec2 S=R/D;
-  // Behind the card: the two lamps, and a wide glow over its top.
-  float roof=exp(-pow((v+.1)/.2,2.))*exp(-pow(abs(q.x)/(K.z*1.),4.))*(.62+.05*sin(t*.5)); roof*=1.-.45*exp(-pow(q.x/(h*.14),2.)-pow(v/.1,2.));
-  float i=sides(q.y,ax,s,h)+roof+.09*exp(-dot(q/K.zw,q/K.zw)*.33); vec3 c=ramp(i*on);
-  // The card: glass that is lit from above and catches the lamps at its sides.
-  float lit=1.9*exp(-pow(max(v,0.)/.2,1.02))*mix(.72,1.,exp(-pow(q.x/(K.z*1.02),4.)))*(.97+.03*sin(t*.7));
-  float in_=max(-ax,0.)/h; float frost=sides(q.y,0.,s,h)*.6*exp(-pow(in_/.034,.9))+.13*exp(-max(-d,0.)/(h*.055));
-  float near=exp(-dot(p-P.xy,p-P.xy)/(h*h*.075))*P.z; vec3 g=ramp((lit+frost+near*.13)*on)-vec3(.012)*smoothstep(.3,.8,v);
-  // Fine dents in the glass, each with a lit upper edge.
-  float st=clamp(h*.045,15.,25.); vec2 e=(fract(q/st)-.5)*st; float r=length(e),dent=1.-smoothstep(1.6,2.5,r); float up=smoothstep(.2,-1.5,e.y); float where=smoothstep(.03,.1,v)*(1.-smoothstep(.3,.62,v))*exp(-pow(q.x/(K.z*.84),6.));
-  float wave=.62+.38*sin(q.x*.011-t*.9+sin(q.y*.02)*1.5); g+=dent*(up*vec3(1.,.93,.7)*.85-(1.-up)*.2)*(where*wave*(.35+.65*min(lit,1.))+near*.55*smoothstep(.03,.1,v))*on;
-  float line=1.-smoothstep(.2,1.5,abs(d+.7)); g+=line*vec3(1.,.93,.7)*(.09+.5*exp(-max(v,0.)*3.4)+.2*sides(q.y,0.,s,h)*step(-3.,ax))*on;
-  c=mix(c,g,(1.-smoothstep(-.6/D,.6/D,d))*smoothstep(0.,.35,on)); c+=(h2(gl_FragCoord.xy)-.5)*.014; float A=smoothstep(0.,.12,on); o=vec4(c*A,A); }`
-const NAMES = ['R', 'lean', 'K', 'P', 'D', 'on', 't', 'round_'] as const
+precision highp float; uniform vec2 R; uniform vec4 G; uniform vec3 P,C[${COLORS.length}]; uniform float D,s,t,wild; out vec4 o;
+float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+// How deep a dot sits in the circle: 0 at its edge, 1 where the dots have closed. The edge moves like the one after the white part.
+float deep(vec2 p){ float W=R.x/D,x=p.x-W*.5,cy=G.x+G.y,d=p.y<cy?G.y-length(vec2(x,p.y-cy)):G.y-abs(x),u=p.x/max(W,900.),m=t*.16+G.x*.0016;
+  d-=wild*G.w*(.13*sin(u*6.1+m*1.7)+.075*sin(u*13.7-m*2.3)+.035*sin(u*29.+m*3.)); return d/G.z+.18; }
+vec3 pick(float n){ return C[int(n*${COLORS.length}.)%${COLORS.length}]; }
+void main(){ vec2 q=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/D,b=floor(q/s-.5); float e=.5/D,A=0.; vec3 gold=vec3(.8667,.6941,.1647),c=gold;
+  float all=0.,own=0.; vec3 tint=gold;
+  for(int i=0;i<4;i++){ vec2 g=b+vec2(i&1,i>>1),m=(g+.5)*s; float v=deep(m),n=h1(g),f=length(q-m);
+    if(v>=1.){ all=1.; continue; }
+    float r=sqrt(max(v,0.))*s*.72; bool lit=v>0.&&v<.2&&n>.4;
+    // Ahead of the edge a few loose dots already float up.
+    if(v<=0.&&v>-.75){ float k=1.+v/.75; if(n<.3*k*k){ lit=true; r=s*.27*(.55+.45*sin(t*1.3+n*400.)); } }
+    if(lit){ if(v>0.) r=max(r,s*.26); float a=1.-smoothstep(r-e,r+e,f); if(a>own){ own=a; tint=pick(h1(g+31.7)); } }
+    else if(v>0.) all=max(all,1.-smoothstep(r-e,r+e,f)); }
+  c=mix(gold,tint,own); A=max(all,own);
+  // Inside, the fine dots of the white part. Rings of small dots travel outwards, and the pointer wakes the department colours.
+  vec2 g=floor(q/s),m=(g+.5)*s; float v=deep(m); if(v>1.){ float f=length(q-m); c*=1.-.1*smoothstep(1.,1.5,v)*(1.-smoothstep(.9-e,.9+e,f)); float far=length(m-vec2(R.x/D*.5,G.x+G.w*.42)); float ring=smoothstep(.35,1.,cos(far*.0245-t*.55))*smoothstep(1.,2.2,v)*smoothstep(G.w*.1,G.w*.62,far);
+    float r=s*.27*ring; c=mix(c,vec3(.0706),.2*step(.2,r)*(1.-smoothstep(r-e,r+e,f)));
+    vec2 z=m-P.xy; float near=P.z*max(0.,1.-length(z)/(s*15.)),n=h1(g+7.3); r=s*.4*near*(.45+.55*n); c=mix(c,n>.8?vec3(1):pick(n*1.25),step(.3,r)*(1.-smoothstep(r-e,r+e,f))); }
+  o=vec4(c*A,A); }`
+const NAMES = ['R', 'G', 'P', 'C', 'D', 's', 't', 'wild'] as const
 
 function start(c: HTMLCanvasElement) {
   const gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false })
@@ -39,13 +44,14 @@ function start(c: HTMLCanvasElement) {
       const s = gl.createShader(kind)!
       gl.shaderSource(s, text)
       gl.compileShader(s)
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'light')
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'circle')
       gl.attachShader(p, s)
     }
     gl.linkProgram(p)
     gl.useProgram(p)
     gl.bindVertexArray(gl.createVertexArray())
     for (const n of NAMES) u[n] = gl.getUniformLocation(p, n)
+    gl.uniform3fv(u.C, COLORS.flatMap(rgb))
   }
   make()
   c.addEventListener('webglcontextlost', (e) => e.preventDefault())
@@ -53,68 +59,62 @@ function start(c: HTMLCanvasElement) {
   return { gl, u }
 }
 
-/** The contact, the end of the page: a card of dark glass, lit from above, with two lamps behind it. */
-export function Finish({ children, below }: { children: ReactNode; below: ReactNode }) {
+/** The contact, the end of the page. The gold circle of the first screen comes back, printed in dots, and this time it is full. */
+export function Finish({ children }: { children: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const section = useRef<HTMLElement>(null)
-  const card = useRef<HTMLDivElement>(null)
   const art = useRef<ReturnType<typeof start> | undefined>(undefined)
   const pointer = usePointer()
   useFrame(canvas, (cv, t, calm) => {
-    if (!section.current || !card.current) return
+    if (!section.current) return
     if (art.current === undefined) {
       try {
         art.current = start(cv)
       } catch (error) {
-        console.warn('The light is off:', error)
+        console.warn('The circle is off:', error)
         art.current = null
       }
-      // Without the drawn light the card brings its own.
+      // Without the drawn circle the section is gold by itself.
       section.current.classList.toggle('plain', !art.current)
     }
     if (!art.current || art.current.gl.isContextLost()) return
     const { gl, u } = art.current
     const w = cv.clientWidth
     const h = cv.clientHeight
-    const q = Math.min(devicePixelRatio || 1, 1.75) * pace.k
+    const q = Math.min(devicePixelRatio || 1, 2) * pace.k
     const W = Math.max(1, Math.round(w * q))
     const H = Math.max(1, Math.round(h * q))
     if (cv.width !== W || cv.height !== H) {
       cv.width = W
       cv.height = H
     }
-    const on = smooth(0.38, 0.97, clamp(1 - section.current.getBoundingClientRect().top / h))
-    const m = pointer(cv, calm)
     gl.viewport(0, 0, W, H)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
-    if (on <= 0) return
-    const home = cv.getBoundingClientRect()
-    const box = card.current.getBoundingClientRect()
+    const away = Math.max(0, section.current.getBoundingClientRect().top / h)
+    const left = clamp(away / EARLY)
+    if (left >= 1) return
+    const m = pointer(cv, calm)
+    const band = h * 0.155
+    const full = Math.max(w * 0.64, w / 2 + band * 1.1)
     gl.uniform2f(u.R, W, H)
-    gl.uniform1f(u.D, q)
-    gl.uniform4f(u.K, box.left - home.left + box.width / 2, box.top - home.top + box.height / 2, box.width / 2, box.height / 2)
-    gl.uniform1f(u.round_, parseFloat(getComputedStyle(card.current).borderTopLeftRadius))
+    gl.uniform1f(u.D, W / w)
+    gl.uniform4f(u.G, h * (0.09 + (calm ? away : 1.06 * left ** 1.9)), full * (1 - 0.42 * left), band, h)
+    gl.uniform1f(u.wild, 0.1 + 0.16 * left)
+    gl.uniform1f(u.s, w < 700 ? 7 : 9)
     gl.uniform3f(u.P, m[0], m[1], m[2])
-    gl.uniform2f(u.lean, m[3], m[4])
-    gl.uniform1f(u.on, on)
     gl.uniform1f(u.t, 20 + t)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   })
   return (
-    <>
+    <div className="last">
       <canvas ref={canvas} className="lastart" aria-hidden="true" />
       <section id="contact" className="finish" data-mark="hq" ref={section}>
-        <div className="inner">
-          <div className="card" ref={card}>
-            <span className="badge" aria-hidden="true">
-              <Mark name="hq" />
-            </span>
-            {children}
-          </div>
-          {below}
-        </div>
+        <noscript>
+          <style>{'.finish{background:#ddb12a!important}.words i{opacity:1!important;filter:none!important;translate:none!important}'}</style>
+        </noscript>
+        <div className="inner">{children}</div>
       </section>
-    </>
+    </div>
   )
 }

@@ -16,7 +16,7 @@ export type Copy = {
   menu: string
   other: string
   book: string
-  contact: { before: string; last: string; after: string; hint: string }
+  contact: { before: string; last: string; after: string }
   copyMail: string
   copied: string
   study: { next: string; others: string; contents: string }
@@ -33,7 +33,7 @@ export const copy: Record<Lang, Copy> = {
     menu: 'Menu',
     other: 'فارسی',
     book: 'Book a consultation',
-    contact: { before: 'Tell us what you have', last: 'so far', after: '', hint: 'An idea, a brief, or a product people already use.' },
+    contact: { before: 'Tell us what you have', last: 'so far', after: '' },
     copyMail: 'Copy email',
     copied: 'Copied',
     study: { next: 'Next project', others: 'More of our work', contents: 'The screens' },
@@ -48,7 +48,7 @@ export const copy: Record<Lang, Copy> = {
     menu: 'منو',
     other: 'English',
     book: 'درخواست مشاوره',
-    contact: { before: 'هر چه تا', last: 'اینجا', after: 'دارید، بگویید', hint: 'یک ایده، یک بریف، یا محصولی که همین حالا کاربر دارد.' },
+    contact: { before: 'هر چه تا', last: 'اینجا', after: 'دارید، بگویید' },
     copyMail: 'کپی ایمیل',
     copied: 'کپی شد',
     study: { next: 'پروژهٔ بعدی', others: 'بقیهٔ نمونه‌کارها', contents: 'صفحه‌ها' },

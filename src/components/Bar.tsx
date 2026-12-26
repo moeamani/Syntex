@@ -33,7 +33,7 @@ export function Bar({ lang }: { lang: Lang }) {
         if (y > last) setOpen(false)
         last = y
       }
-      const at = (h: number) => [...document.querySelectorAll<HTMLElement>('main > section')].find((s) => { const b = s.getBoundingClientRect(); return b.top <= h && b.bottom > h })
+      const at = (h: number) => [...document.querySelectorAll<HTMLElement>('main section[data-mark]')].find((s) => { const b = s.getBoundingClientRect(); return b.top <= h && b.bottom > h })
       const now = at(innerHeight * 0.5)?.dataset.mark
       if (now) setMark(now as MarkName)
       const top = at(30)

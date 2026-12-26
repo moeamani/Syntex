@@ -41,11 +41,11 @@ export function Gather({ a, b }: { a: string; b: [string, string] }) {
     if (!canvas.current) return
     const { ctx, w, h } = fit(canvas.current)
     const box = el.getBoundingClientRect()
-    const want = calm ? 1 : -box.top / Math.max(1, box.height - innerHeight)
+    const want = calm ? 1 : -box.top / Math.max(1, box.height - innerHeight * 1.45)
     soft.current += (want - soft.current) * (calm ? 1 : 0.12)
     const p = soft.current
     el.style.setProperty('--a', String((1 - smooth(0.2, 0.34, p)) * smooth(-0.35, -0.05, p)))
-    el.style.setProperty('--b', String(smooth(0.68, 0.84, p)))
+    el.style.setProperty('--b', String(smooth(0.68, 0.84, p) * (1 - smooth(1, 1.07, p))))
     el.dataset.at = p > 0.7 ? '1' : '0'
     const tall = w / h < 0.9
     const s = (h * (tall ? 0.4 : 0.5)) / 620

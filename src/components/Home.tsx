@@ -44,24 +44,20 @@ export function Home({ lang }: { lang: Lang }) {
       <Flight rows={t.flight.rows} title={t.flight.title} />
       <Gather a={t.gather.a} b={t.gather.b} />
 
-      <Finish
-        below={
-          <p className="reachus">
-            <a dir="ltr" href={`mailto:${EMAIL}`}>
-              {EMAIL}
-            </a>
-            <CopyMail mail={EMAIL} label={c.copyMail} done={c.copied} />
-            <a dir="ltr" href={PHONE.href}>
-              {digits(lang, PHONE.text)}
-            </a>
-          </p>
-        }
-      >
-        <Words text={`${c.contact.before} ${c.contact.last} ${c.contact.after}`.trim()} />
-        <p className="hint">{c.contact.hint}</p>
+      <Finish>
+        <Words text={c.contact.before} last={c.contact.last} after={c.contact.after} />
         <a className="gold" href={`mailto:${EMAIL}`}>
           {c.book}
         </a>
+        <p className="reachus">
+          <a dir="ltr" href={`mailto:${EMAIL}`}>
+            {EMAIL}
+          </a>
+          <CopyMail mail={EMAIL} label={c.copyMail} done={c.copied} />
+          <a dir="ltr" href={PHONE.href}>
+            {digits(lang, PHONE.text)}
+          </a>
+        </p>
       </Finish>
       <Scenes />
     </main>
