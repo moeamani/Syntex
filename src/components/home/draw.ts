@@ -1,5 +1,6 @@
 'use client'
 import { type RefObject, useEffect, useRef } from 'react'
+import { type MarkName, MARKS, STROKE } from '@/content/marks'
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 export const smooth = (a: number, b: number, v: number) => {
@@ -71,6 +72,47 @@ export function fit(c: HTMLCanvasElement, max = 2) {
   ctx.setTransform(k, 0, 0, k, 0, 0)
   ctx.clearRect(0, 0, w, h)
   return { ctx, w, h }
+}
+
+export function drawMark(ctx: CanvasRenderingContext2D, name: MarkName) {
+  ctx.lineWidth = STROKE
+  for (const s of MARKS[name]) {
+    ctx.strokeStyle = s.c
+    ctx.stroke(new Path2D(s.d))
+  }
+}
+
+const cache = new Map<string, (string | null)[]>()
+/** A logo sampled for a square dot screen: one colour per lamp, or null where it is off. */
+export function lamps(name: MarkName, n: number) {
+  const key = `${name}${n}`
+  const known = cache.get(key)
+  if (known) return known
+  const k = 6
+  const c = document.createElement('canvas')
+  c.width = c.height = n * k
+  const ctx = c.getContext('2d', { willReadFrequently: true })!
+  ctx.scale((n * k) / 660, (n * k) / 660)
+  ctx.translate(-170, -170)
+  drawMark(ctx, name)
+  const px = ctx.getImageData(0, 0, n * k, n * k).data
+  const out: (string | null)[] = []
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      let on = 0
+      let best = 0
+      for (let j = 0; j < k; j++)
+        for (let i = 0; i < k; i++) {
+          const at = ((y * k + j) * n * k + x * k + i) * 4
+          if (px[at + 3] > 128) {
+            on++
+            best = at
+          }
+        }
+      out.push(on > (k * k) / 2 ? `rgb(${px[best]} ${px[best + 1]} ${px[best + 2]})` : null)
+    }
+  cache.set(key, out)
+  return out
 }
 
 /** The pointer inside an element, eased: x, y, how present it is, and how far it leans from the middle (-1 to 1). */
