@@ -8,7 +8,7 @@ import { partsOf, type Slab, Trails } from './trail'
 /** How far each piece stands from its place in the logo while the words are on screen: x, y, then the size of the scene. */
 const HOLD: Partial<Record<MarkName, { at: [number, number][]; size: number }>> = {
   design: { at: [[-330, -82], [340, 88]], size: 1 },
-  frontend: { at: [[40, -100], [-40, 100]], size: 0.86 },
+  frontend: { at: [[24, 0], [-24, 0]], size: 0.76 },
   backend: { at: [[42, 0], [-42, 0]], size: 0.94 },
   seo: { at: [[-96, 0], [96, 0]], size: 0.98 },
   marketing: { at: [[0, -132], [0, 26]], size: 0.94 },

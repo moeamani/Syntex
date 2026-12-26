@@ -4,7 +4,7 @@ import { cues } from '@/stage/scenes'
 import { Depth } from './home/Depth'
 import { Finish } from './home/Finish'
 import { Flight } from './home/Flight'
-import { Gather, PixelLogo } from './home/Pixels'
+import { Gather, HeroLogo } from './home/Pixels'
 import { Slabs } from './home/Slabs'
 import { Steps } from './home/Steps'
 import { Wave } from './home/Wave'
@@ -17,7 +17,7 @@ export function Home({ lang }: { lang: Lang }) {
   return (
     <main id="main" className="hm" data-flat>
       <section id="top" className="hero" data-hero data-disc="top" data-mark="hq" {...cues([{ form: 'rim', pose: 'rim', hold: [0, 0.58] }], 'cross')}>
-        <PixelLogo />
+        <HeroLogo />
         <div className="hc">
           <div className="spot" />
           <h1>

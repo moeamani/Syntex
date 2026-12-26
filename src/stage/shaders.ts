@@ -68,8 +68,7 @@ void main(){ vec2 u=gl_FragCoord.xy*px; if(md<.5){ vec3 c=vec3(0.); for(int i=0;
 
 /* The halftone field behind everything: eclipse (E,L), sun (G), pointer, then the points and their glow. */
 export const FIELD_FRAG = `#version 300 es
-precision highp float; uniform sampler2D s,b; uniform vec2 R; uniform float D,t,pitch,ht; uniform vec4 E,G,mo; uniform vec4 L; uniform float hu; out vec4 o;
-vec3 tint(float a){ vec3 c[8]=vec3[8](vec3(.87,.51,.75),vec3(.48,.30,.60),vec3(.28,.53,.77),vec3(.37,.82,.96),vec3(.30,.77,.32),vec3(1.,.93,.36),vec3(1.,.71,.22),vec3(.96,.36,.16)); float x=clamp(a,0.,1.)*7.; int i=int(min(x,6.)); return mix(c[i],c[i+1],smoothstep(0.,1.,x-float(i))); }
+precision highp float; uniform sampler2D s,b; uniform vec2 R; uniform float D,t,pitch,ht; uniform vec4 E,G,mo; uniform vec4 L; out vec4 o;
 float h1(float x){ return fract(sin(x*127.1+3.7)*43758.5453); } float h2(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*37.); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
 void main(){
@@ -93,11 +92,10 @@ void main(){
   if(mo.z>.003){ float pd=length(p-mo.xy); l+=mo.z*.34*exp(-pd*pd/(2.*86.*86.))*(.55+.45*sin(pd*.09-t*4.)); }
   l=clamp(l,0.,1.35);
   vec2 g=(fract(fc/pitch)-.5)*pitch; float r4=pow(pow(abs(g.x),3.2)+pow(abs(g.y),3.2),1./3.2); float aa=.55/D;
-  vec3 gold=vec3(.867,.694,.165); vec3 ink=gold;
-  if(hu>.0&&E.w>.003){ vec2 q=p-E.xy; float a=1.-atan(q.y,q.x)/3.14159+.05*sin(t*.4); float out_=smoothstep(-.35,.6,(length(q)-E.z)/max(L.w,1.)); ink=mix(gold,tint(a)*1.12,hu*out_*(1.-smoothstep(.7,1.2,l))); }
+  vec3 gold=vec3(.867,.694,.165);
   float rad=pitch*.39*sqrt(min(l,1.)); float dot1=(1.-smoothstep(rad-aa,rad+aa,r4))*step(.03,l);
   vec3 col=vec3(.0706)*(1.-.62*dark); vec2 vg=uv-.5; col*=1.-.35*dot(vg,vg);
-  col+=mix(gold,ink,.5)*soft; col=mix(col,ink*(.36+.62*min(l,1.25))+vec3(.06,.045,.03)*smoothstep(.8,1.3,l),dot1);
+  col+=gold*soft; col=mix(col,gold*(.36+.62*min(l,1.25))+vec3(.06,.045,.03)*smoothstep(.8,1.3,l),dot1);
   vec2 cu=vec2(p.x/R.x,1.-p.y/R.y); vec3 bl=texture(b,cu).rgb; float bm=max(bl.r,max(bl.g,bl.b)); float bh=bm*ht; float br=pitch*.36*sqrt(min(bh,1.)); float dot2=(1.-smoothstep(br-aa,br+aa,r4))*step(.035,bh)*(1.-dot1);
   col+=bl/max(bm,1e-3)*dot2*(.10+.5*min(bh,1.));
   vec3 pt=texture(s,uv).rgb+texture(b,uv).rgb*.42; float pm=max(pt.r,max(pt.g,pt.b)); col+=pt/max(pm,1e-4)*(1.-exp(-pm*1.3));

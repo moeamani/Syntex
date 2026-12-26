@@ -10,18 +10,19 @@ float h2(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fra
 float poly(vec2 p,int a,int m){ float d=1e9,s=1.; int j=a+m-1; for(int i=a;i<a+m;i++){ vec2 e=V[j]-V[i],w=p-V[i]; vec2 b=w-e*clamp(dot(w,e)/max(dot(e,e),1e-4),0.,1.); d=min(d,dot(b,b)); bvec3 c=bvec3(p.y>=V[i].y,p.y<V[j].y,e.x*w.y>e.y*w.x); if(all(c)||all(not(c))) s=-s; j=i; } return s*sqrt(d); }
 void main(){
   vec2 p=vec2(gl_FragCoord.x,R.y*D-gl_FragCoord.y)/D, q=(p-at)/sc; float m=max(abs(q.x)*.72+abs(q.y),1e-3), z=.62/m, Z=z+cam;
-  float side=(q.x>0.?0.:1.)+(q.y>0.?0.:2.); float s=abs(q.x)*.72/m;
-  vec2 g=vec2(Z*9.,s*15.); vec2 f=fract(g)-.5, id=floor(g); float px=fwidth(Z)*9.+fwidth(s)*15.; if(px>2.) px=2.;
-  float dotv=(1.-smoothstep(.10,.10+max(px,.05),length(f*vec2(1.,.8))))*(1.-smoothstep(.45,1.1,px));
-  vec3 wall=vec3(.16,.155,.14)*(.5+.5*h2(id+side*17.)); float near=smoothstep(0.,.5,z)*(1.-smoothstep(1.1,4.2,z));
-  vec3 lit=vec3(0.); for(int i=0;i<4;i++) lit+=C[i]*G[i].x*exp(-abs(Z-G[i].y)*2.6);
-  vec3 col=vec3(.0706)*(.55+.45*smoothstep(.1,1.,m)); col+=(wall+lit*.75)*dotv*near; col+=lit*.05*near;
-  col+=vec3(1.,.93,.75)*(.5*exp(-m*m*2600.)+.09*exp(-m*9.));
-  for(int i=0;i<4;i++){ if(G[i].x<.004) continue; float d=poly(p,i*10,N[i]); float w=G[i].z; float e=abs(d); float line=1.-smoothstep(w,w+1.2/D+w*.5,e); float gl=exp(-e/(w*7.))*.55+exp(-e/(w*26.))*.22;
-    col+=(C[i]*(gl+line)+vec3(.55)*line*line+C[i]*.10*step(d,0.))*G[i].x; }
-  float ang=.5+.5*sin(atan(q.y,q.x)*3.+t*.6); vec2 c9=(floor(p/9.)+.5)*9.; float mc=length((c9-at)/sc); float edge=burst*burst*3.1; float k=(edge-mc)/(.16+edge*.45);
-  float rad=9.*.74*sqrt(clamp(k*(.85+.15*ang),0.,1.)); float on=(1.-smoothstep(rad-.6,rad+.6,length(p-c9)))*step(.004,burst); if(k>1.) on=1.;
-  col+=vec3(1.,.9,.62)*burst*.55*exp(-max(m-edge*.4,0.)*2.4); col=mix(col,vec3(.961,.957,.937),on*step(.001,k));
+  float side=(q.x>0.?0.:1.)+(q.y>0.?0.:2.), s=abs(q.x)*.72/m;
+  float cells=s*26., px=.72*(abs(q.x)+abs(q.y))/(m*m*sc*D), fw=max(26.*px,1e-4), off=abs(fract(cells)-.5); float open_=1.-smoothstep(.16,.4,fw/D);
+  float hair=1.-smoothstep(.35*D,.35*D+1.,off/fw); float r1=h2(vec2(floor(cells),side*7.+1.)), r2=h2(vec2(side*5.+3.,floor(cells)));
+  float u=fract(Z*(.16+.2*r1)+r2*9.+t*.045); float run=smoothstep(0.,.03,u)*pow(1.-u,3.5)*step(.35,r2);
+  float near=smoothstep(0.,.35,z)*(1.-smoothstep(1.6,5.,z));
+  vec3 lit=vec3(0.); for(int i=0;i<4;i++) lit+=C[i]*G[i].x*exp(-abs(Z-G[i].y)*1.7);
+  vec3 col=vec3(.0706)*(.6+.4*smoothstep(.1,1.,m)); col+=(vec3(.085,.083,.077)+vec3(.5,.48,.42)*run+lit*(.34+.9*run))*hair*open_*near;
+  float rz=1.0664/(m*m*sc*D), ring=1.-smoothstep(.3*D,.3*D+1.,abs(fract(Z)-.5)/max(rz,1e-4)); col+=(vec3(.06)+lit*.4)*ring*near*(1.-smoothstep(.02,.12,rz/D));
+  col+=lit*.045*near+vec3(1.,.93,.75)*(.5*exp(-m*m*2600.)+.09*exp(-m*9.));
+  for(int i=3;i>=0;i--){ if(G[i].x<.004) continue; float d=poly(p,i*10,N[i]); col+=C[i]*exp(-max(d,0.)/(G[i].z*22.))*.16*G[i].x; col=mix(col,C[i],(1.-smoothstep(-.6/D,.6/D,d))*G[i].x); }
+  // The light at the end: the lines themselves widen, from the middle out, until they close.
+  float edge=burst*burst*2.6, k=clamp((edge-m)/(.12+edge*.55),0.,1.); float wide=k*.56; float on=max(1.-smoothstep(wide-fw,wide+fw*.2,off),smoothstep(.9,1.,k))*step(.0001,k); on=mix(k,on,open_);
+  col+=vec3(1.,.9,.62)*burst*.45*exp(-max(m-edge*.4,0.)*2.4); col=mix(col,vec3(.961,.957,.937),on);
   col+=(h2(gl_FragCoord.xy+fract(t)*61.)-.5)*.012; float a=top>1.?smoothstep(0.,top,p.y):1.; o=vec4(col*a,a);
 }`
 
@@ -76,7 +77,7 @@ export function Depth({ lines }: { lines: string[] }) {
     const m = pointer(cv, calm)
     const burst = smooth(0.86, 1, p)
     el.dataset.lit = burst > 0.5 ? '1' : '0'
-    el.dataset.mark = GATES[Math.max(0, GATES.findIndex(([, z]) => z > cam))][0]
+    el.dataset.mark = (GATES.find(([, z]) => z > cam) ?? GATES[GATES.length - 1])[0]
     el.querySelectorAll<HTMLElement>('p').forEach((line, i) => {
       const u = LINES[i] - cam
       // Slower while it can be read, faster on the way in and out.

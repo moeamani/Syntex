@@ -2,19 +2,29 @@
 import { useRef } from 'react'
 import type { MarkName } from '@/content/marks'
 import { PIXELS } from '@/content/pixel'
-import { clamp, fit, lamps, smooth, useFrame, usePointer } from './draw'
+import { clamp, drawMark, fit, lamps, smooth, useFrame, usePointer } from './draw'
 
 const rand = (i: number, k: number) => {
   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453
   return v - Math.floor(v)
 }
 const out = (v: number) => 1 - (1 - v) ** 4
-const SEEDS = PIXELS.map((_, i) => [rand(i, 1), rand(i, 2), rand(i, 3)] as const)
 
-/** The pixel logo of the first screen. Its squares come loose from the ring, settle, and scatter again on scroll. */
-export function PixelLogo() {
+const GRID = 66
+let squares: { x: number; y: number; color: string; a: number; b: number; d: number }[] | null = null
+/** The gold logo cut into squares, on its own 1000 unit board. */
+function cut() {
+  squares ??= lamps('hq', GRID).flatMap((color, i) =>
+    color ? [{ x: 170 + (i % GRID) * 10, y: 170 + Math.floor(i / GRID) * 10, color, a: rand(i, 1), b: rand(i, 2), d: rand(i, 3) }] : [],
+  )
+  return squares
+}
+
+/** The logo on the first screen. Its squares come loose from the ring, close into the exact logo, and scatter again on scroll. */
+export function HeroLogo() {
   const ref = useRef<HTMLCanvasElement>(null)
-  const push = useRef(new Float32Array(PIXELS.length * 2))
+  const push = useRef(new Float32Array(GRID * GRID * 2))
+  const loose = useRef(0)
   const born = useRef(0)
   const pointer = usePointer()
   useFrame(ref, (c, t, calm) => {
@@ -24,7 +34,7 @@ export function PixelLogo() {
     if (!born.current && document.documentElement.classList.contains('go')) born.current = t || 1e-6
     if (!born.current && !calm) return
     const age = calm ? 9 : t - born.current
-    const s = spot.height / 620
+    const s = spot.height / 622
     const cx = spot.left - box.left + spot.width / 2
     const cy = spot.top - box.top + spot.height / 2
     const tall = w / h < 0.9
@@ -33,15 +43,25 @@ export function PixelLogo() {
     const e = calm ? 0 : smooth(0.02, 0.75, scrollY / innerHeight)
     const m = pointer(c, calm)
     const o = push.current
-    const side = 10.4 * s
-    const glint = ((t * 0.16) % 1.6) * 900 - 200
-    PIXELS.forEach(([x, y, color], i) => {
-      const [a, b, d] = SEEDS[i]
+    // Whole once every square is home: then the exported shape itself is drawn.
+    const whole = smooth(1.9, 2.6, age) * (1 - smooth(0, 0.02, e)) * (1 - clamp(loose.current / 2))
+    if (whole > 0) {
+      ctx.save()
+      ctx.globalAlpha = smooth(0, 0.6, whole)
+      ctx.translate(cx, cy)
+      ctx.scale(s, s)
+      ctx.translate(-500, -500)
+      drawMark(ctx, 'hq')
+      ctx.restore()
+    }
+    const show = 1 - smooth(0.6, 1, whole)
+    let far = 0
+    cut().forEach(({ x, y, color, a, b, d }, i) => {
       const k = out(clamp((age - 0.15 - a * 0.9) / 1.5))
       if (k <= 0) return
       const angle = Math.PI * (0.06 + 0.88 * b)
-      const tx = cx + (x - 495) * s
-      const ty = cy + (y - 495) * s
+      const tx = cx + (x - 500) * s
+      const ty = cy + (y - 500) * s
       let px = tx + (w / 2 + Math.cos(angle) * R - tx) * (1 - k)
       let py = ty + (ry + Math.sin(angle) * R - ty) * (1 - k)
       const dx = px + o[i * 2] - m[0]
@@ -50,19 +70,16 @@ export function PixelLogo() {
       const l = Math.hypot(dx, dy) || 1
       o[i * 2] += ((dx / l) * near * 46 * (0.4 + d) - o[i * 2]) * 0.09
       o[i * 2 + 1] += ((dy / l) * near * 46 * (0.4 + d) - o[i * 2 + 1]) * 0.09
+      far = Math.max(far, Math.abs(o[i * 2]) + Math.abs(o[i * 2 + 1]))
+      if (show <= 0) return
       px += o[i * 2] + Math.cos(a * 6.28) * e * w * 0.42 * (0.2 + d)
       py += o[i * 2 + 1] + Math.sin(a * 6.28) * e * h * 0.5 * (0.2 + d) + e * h * 0.12
-      const z = side * (1 + e * 5 * d)
-      ctx.globalAlpha = Math.min(1, k * 1.4) * (1 - smooth(0.55, 1, e))
+      const z = 10.4 * s * (1 + e * 5 * d)
+      ctx.globalAlpha = Math.min(1, k * 1.4) * (1 - smooth(0.55, 1, e)) * show
       ctx.fillStyle = color
       ctx.fillRect(px - 0.2, py - 0.2, z, z)
-      const g = calm ? 0 : Math.exp(-(((x + y - glint) / 46) ** 2)) * 0.6
-      if (g > 0.03) {
-        ctx.globalAlpha *= g
-        ctx.fillStyle = '#fff'
-        ctx.fillRect(px - 0.2, py - 0.2, z, z)
-      }
     })
+    loose.current = far
   })
   return <canvas ref={ref} className="pixels" aria-hidden="true" />
 }

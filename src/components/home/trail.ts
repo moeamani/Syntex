@@ -93,19 +93,17 @@ export function partsOf(name: MarkName): Part[] {
 const MAX = 4
 const VERT = `#version 300 es
 void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`
-/* Every trail is the inside of an outline: dark in the middle, lit along its edges, printed in dots where the light runs out. */
+/* Every trail is the inside of an outline: dark in the middle, lit along its edges. */
 const FRAG = `#version 300 es
 precision highp float; uniform vec2 V[${MAX * 20}]; uniform ivec2 N[${MAX}]; uniform vec3 C[${MAX}]; uniform int n; uniform vec2 R; uniform float D,r,t; uniform vec3 mo; out vec4 o;
 float h2(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*37.); }
 float poly(vec2 p,int a,int m){ float d=1e9,s=1.; int j=a+m-1; for(int i=a;i<a+m;i++){ vec2 e=V[j]-V[i],w=p-V[i]; vec2 b=w-e*clamp(dot(w,e)/max(dot(e,e),1e-4),0.,1.); d=min(d,dot(b,b)); bvec3 c=bvec3(p.y>=V[i].y,p.y<V[j].y,e.x*w.y>e.y*w.x); if(all(c)||all(not(c))) s=-s; j=i; } return s*sqrt(d); }
 void main(){
   vec2 p=vec2(gl_FragCoord.x,R.y*D-gl_FragCoord.y)/D; float aa=.6/D; vec3 bg=vec3(.0706), col=bg;
-  vec2 cell=(floor(p/9.)+.5)*9.; float g=length(p-cell); col+=.045*(1.-smoothstep(.7,1.4,g));
   float near=mo.z*exp(-dot(p-mo.xy,p-mo.xy)/(2.*190.*190.));
   for(int i=0;i<n;i++){ if(N[i].y<3) continue; float d=poly(p,i*20+10,N[i].y); float in_=1.-smoothstep(-aa,aa,d); if(in_<=0.) continue;
     float q=max(-d,0.)/r; float l=.74*exp(-pow(q,1.45)*1.9)+near*.22*exp(-q*.7);
-    float dc=max(-poly(cell,i*20+10,N[i].y),0.)/r; float tw=.6+.4*sin(t*1.6+h2(cell)*40.); float rad=3.3*sqrt(clamp(exp(-dc*1.05)*.62*tw+near*.55,0.,1.)); float dt=1.-smoothstep(rad-.6,rad+.4,g);
-    col=mix(col,bg+C[i]*l+C[i]*dt*(.20+near*.5)*(1.-l),in_); }
+    col=mix(col,bg+C[i]*l,in_); }
   for(int i=0;i<n;i++){ float d=poly(p,i*20,N[i].x); col=mix(col,C[i],1.-smoothstep(-aa,aa,d)); }
   col+=(h2(gl_FragCoord.xy+fract(t)*61.)-.5)*.012; o=vec4(col,1.);
 }`

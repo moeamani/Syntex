@@ -21,8 +21,6 @@ export type Frame = {
   sweep: number
   pointer: [number, number, number]
   pitch: number
-  /** How much the loose dots of the ring take the colours of the pixel logo, 0 to 1. */
-  hue: number
   eclipse: [number, number, number, number]
   light: [number, number, number, number]
   sun: [number, number, number, number]
@@ -222,7 +220,6 @@ export class Engine {
     gl.uniform4f(c.E, ...f.eclipse)
     gl.uniform4f(c.L, ...f.light)
     gl.uniform4f(c.G, ...f.sun)
-    gl.uniform1f(c.hu, f.hue)
     gl.uniform4f(c.mo, ...f.pointer, 0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     gl.activeTexture(gl.TEXTURE0)

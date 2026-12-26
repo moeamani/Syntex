@@ -514,7 +514,6 @@ export class Director {
       sweep: calm ? 0.55 : (t * 0.11) % 1.25,
       pointer: [pointer.x, pointer.y, calm ? 0 : pointer.p],
       pitch: tall ? 5.2 : 6,
-      hue: flat ? 1 : 0,
       eclipse: [d.x, d.y, d.r, d.amt * intro * (this.carry && !ending ? arrive : 1)],
       light: [angle, ending ? 5.5 : 3.1, ending ? -1 : 1, Math.min(vw * 0.075, vh * 0.08)],
       sun: [vw * 0.5, vh * 0.5, Math.max(vw * (tall ? 0.95 : 0.5), vh * 0.62), mix(from.spec.sun ?? 0, to.spec.sun ?? 0, m)],
