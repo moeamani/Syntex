@@ -12,17 +12,13 @@ const DOWN: Pt = [0, 1]
 const LEFT: Pt = [-1, 0]
 const RIGHT: Pt = [1, 0]
 /** Where every piece slides in from, in the order the pieces have in MARKS. */
-const FROM: Partial<Record<MarkName, Pt[]>> = {
+const FROM: Record<MarkName, Pt[]> = {
   hq: [DOWN, UP],
   design: [[D, -D], [-D, D]],
   frontend: [RIGHT, LEFT],
   backend: [RIGHT, LEFT],
   seo: [LEFT, RIGHT],
   marketing: [UP, DOWN],
-  data: [RIGHT, LEFT, LEFT, RIGHT],
-  security: [DOWN, UP],
-  ideas: [UP, DOWN],
-  pm: [LEFT, RIGHT, LEFT],
 }
 
 /** Reads the few path commands the exported logos use. */
@@ -66,8 +62,8 @@ export function partsOf(name: MarkName): Part[] {
   if (old) return old
   const made = MARKS[name].map((shape, i): Part => {
     const raw = points(shape.d)
-    const solid = (shape.fill ? raw : outline(raw, STROKE / 2)).map(([x, y]): Pt => [x - 500, y - 500])
-    const dir = FROM[name]?.[i] ?? UP
+    const solid = outline(raw, STROKE / 2).map(([x, y]): Pt => [x - 500, y - 500])
+    const dir = FROM[name][i]
     const along = (p: Pt) => p[0] * dir[0] + p[1] * dir[1]
     const across = (p: Pt) => p[1] * dir[0] - p[0] * dir[1]
     // The two corners the trail leaves from: the widest points, and of equals the one nearest the trail.

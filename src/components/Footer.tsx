@@ -7,7 +7,7 @@ import { Go } from './Go'
 import type { MarkName } from '@/content/marks'
 import { Mark } from './home/Mark'
 
-const ROW: MarkName[] = ['hq', 'design', 'frontend', 'backend', 'seo', 'marketing', 'motion', 'data', 'security', 'ideas', 'pm']
+const ROW: MarkName[] = ['hq', 'design', 'frontend', 'backend', 'seo', 'marketing']
 
 export function Footer({ lang }: { lang: Lang }) {
   const [calm, setCalm] = useState(false)

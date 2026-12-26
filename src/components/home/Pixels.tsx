@@ -8,83 +8,8 @@ const rand = (i: number, k: number) => {
   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453
   return v - Math.floor(v)
 }
-const out = (v: number) => 1 - (1 - v) ** 4
 
-const GRID = 66
-let squares: { x: number; y: number; color: string; a: number; b: number; d: number }[] | null = null
-/** The gold logo cut into squares, on its own 1000 unit board. */
-function cut() {
-  squares ??= lamps('hq', GRID).flatMap((color, i) =>
-    color ? [{ x: 170 + (i % GRID) * 10, y: 170 + Math.floor(i / GRID) * 10, color, a: rand(i, 1), b: rand(i, 2), d: rand(i, 3) }] : [],
-  )
-  return squares
-}
-
-/** The logo on the first screen. Its squares come loose from the ring, close into the exact logo, and scatter again on scroll. */
-export function HeroLogo() {
-  const ref = useRef<HTMLCanvasElement>(null)
-  const push = useRef(new Float32Array(GRID * GRID * 2))
-  const loose = useRef(0)
-  const born = useRef(0)
-  const pointer = usePointer()
-  useFrame(ref, (c, t, calm) => {
-    const spot = c.parentElement!.querySelector('.spot')!.getBoundingClientRect()
-    const box = c.getBoundingClientRect()
-    const { ctx, w, h } = fit(c)
-    if (!born.current && document.documentElement.classList.contains('go')) born.current = t || 1e-6
-    if (!born.current && !calm) return
-    const age = calm ? 9 : t - born.current
-    const s = spot.height / 622
-    const cx = spot.left - box.left + spot.width / 2
-    const cy = spot.top - box.top + spot.height / 2
-    const tall = w / h < 0.9
-    const R = tall ? Math.max(w * 0.86, h * 0.47) : Math.min(w * 0.47, h * 0.8)
-    const ry = h * (tall ? 0.345 : 0.075)
-    const e = calm ? 0 : smooth(0.02, 0.75, scrollY / innerHeight)
-    const m = pointer(c, calm)
-    const o = push.current
-    // Whole once every square is home: then the exported shape itself is drawn.
-    const whole = smooth(1.9, 2.6, age) * (1 - smooth(0, 0.02, e)) * (1 - clamp(loose.current / 2))
-    if (whole > 0) {
-      ctx.save()
-      ctx.globalAlpha = smooth(0, 0.6, whole)
-      ctx.translate(cx, cy)
-      ctx.scale(s, s)
-      ctx.translate(-500, -500)
-      drawMark(ctx, 'hq')
-      ctx.restore()
-    }
-    const show = 1 - smooth(0.6, 1, whole)
-    let far = 0
-    cut().forEach(({ x, y, color, a, b, d }, i) => {
-      const k = out(clamp((age - 0.15 - a * 0.9) / 1.5))
-      if (k <= 0) return
-      const angle = Math.PI * (0.06 + 0.88 * b)
-      const tx = cx + (x - 500) * s
-      const ty = cy + (y - 500) * s
-      let px = tx + (w / 2 + Math.cos(angle) * R - tx) * (1 - k)
-      let py = ty + (ry + Math.sin(angle) * R - ty) * (1 - k)
-      const dx = px + o[i * 2] - m[0]
-      const dy = py + o[i * 2 + 1] - m[1]
-      const near = m[2] * Math.exp(-(dx * dx + dy * dy) / 5200)
-      const l = Math.hypot(dx, dy) || 1
-      o[i * 2] += ((dx / l) * near * 46 * (0.4 + d) - o[i * 2]) * 0.09
-      o[i * 2 + 1] += ((dy / l) * near * 46 * (0.4 + d) - o[i * 2 + 1]) * 0.09
-      far = Math.max(far, Math.abs(o[i * 2]) + Math.abs(o[i * 2 + 1]))
-      if (show <= 0) return
-      px += o[i * 2] + Math.cos(a * 6.28) * e * w * 0.42 * (0.2 + d)
-      py += o[i * 2 + 1] + Math.sin(a * 6.28) * e * h * 0.5 * (0.2 + d) + e * h * 0.12
-      const z = 10.4 * s * (1 + e * 5 * d)
-      ctx.globalAlpha = Math.min(1, k * 1.4) * (1 - smooth(0.55, 1, e)) * show
-      ctx.fillStyle = color
-      ctx.fillRect(px - 0.2, py - 0.2, z, z)
-    })
-    loose.current = far
-  })
-  return <canvas ref={ref} className="pixels" aria-hidden="true" />
-}
-
-const AROUND: MarkName[] = ['design', 'motion', 'frontend', 'marketing', 'ideas', 'backend', 'security', 'seo', 'pm', 'data']
+const AROUND: MarkName[] = ['design', 'frontend', 'marketing', 'backend', 'seo']
 const N = 22
 const rgb = (c: string) => (c.startsWith('#') ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c.match(/\d+/g)!.map(Number))
 const hue = ([r, g, b]: number[]) => {
@@ -125,12 +50,12 @@ export function Gather({ a, b }: { a: string; b: [string, string] }) {
     const tall = w / h < 0.9
     const s = (h * (tall ? 0.4 : 0.5)) / 620
     const cy = h * (tall ? 0.36 : 0.37)
-    const cell = Math.min(w * (tall ? 0.2 : 0.15), h * 0.26) / N
+    const cell = Math.min(w * (tall ? 0.27 : 0.17), h * 0.26) / N
     const turn = calm ? 0 : t * 0.045 + p * 0.5
     const near = 1 - smooth(-0.7, 0.02, p)
     for (const f of plan()) {
       const angle = (f.mark / AROUND.length) * 6.2832 - 1.57 + turn
-      const rx = w * (tall ? 0.4 : 0.385) * (1 + near * 0.5)
+      const rx = w * (tall ? 0.35 : 0.385) * (1 + near * 0.5)
       const ry = h * (tall ? 0.37 : 0.34) * (1 + near * 0.5)
       const bob = Math.sin(t * 0.8 + f.mark * 2) * 5
       const x0 = w / 2 + Math.cos(angle) * rx + f.u * cell

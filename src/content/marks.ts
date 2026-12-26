@@ -1,8 +1,7 @@
 /** The department logos, exactly as exported from Figma (page "Logos"), on their 1000 unit board. */
-export type Shape = { d: string; c: string; fill?: true }
-export type MarkName = 'hq' | 'design' | 'frontend' | 'backend' | 'seo' | 'marketing' | 'motion' | 'data' | 'security' | 'ideas' | 'pm'
+export type Shape = { d: string; c: string }
+export type MarkName = 'hq' | 'design' | 'frontend' | 'backend' | 'seo' | 'marketing'
 export const STROKE = 79
-const box = (x: number, y: number, w: number, h: number) => `M${x} ${y}h${w}v${h}h${-w}z`
 
 export const MARKS: Record<MarkName, Shape[]> = {
   hq: [
@@ -29,28 +28,5 @@ export const MARKS: Record<MarkName, Shape[]> = {
     { d: 'M670.205 509.073L500.132 339L330.06 509.073', c: '#4887C4' },
     { d: 'M320 653.236L680.265 653.236', c: '#5FD0F4' },
   ],
-  motion: [
-    { d: 'M500 217.551L782.449 500L500 782.449L217.551 500Z', c: '#4848C4', fill: true },
-    { d: 'M782.449 500L500 217.551V782.449L782.449 500Z', c: '#8B8BDA', fill: true },
-  ],
-  data: [
-    { d: box(290.89, 631.235, 418.221, 79), c: '#E3A8C4', fill: true },
-    { d: box(290.89, 460.5, 418.221, 79), c: '#E3A8C4', fill: true },
-    { d: box(293.367, 289.765, 248, 79), c: '#9B1C5B', fill: true },
-    { d: box(630.11, 289.765, 79, 79), c: '#9B1C5B', fill: true },
-  ],
-  security: [
-    { d: 'M330.06 480.295L500.133 650.368L670.206 480.295', c: '#FFDF00' },
-    { d: 'M680.266 336.133L320 336.133', c: '#FFEC66' },
-  ],
-  ideas: [
-    { d: 'M500 277.096L500 584.51', c: '#48C452' },
-    { d: box(460.504, 637.169, 78.9966, 78.9966), c: '#5FF46B', fill: true },
-  ],
-  pm: [
-    { d: box(319.309, 631.234, 161.004, 79), c: '#FFBD79', fill: true },
-    { d: box(319.309, 460.5, 361.383, 79), c: '#DD6730', fill: true },
-    { d: box(321.786, 289.766, 248, 79), c: '#FFBD79', fill: true },
-  ],
 }
-export const glow = (m: MarkName) => (m === 'motion' ? '#8B8BDA' : m === 'hq' ? '#DDB12A' : MARKS[m][m === 'data' || m === 'seo' ? 0 : m === 'marketing' || m === 'ideas' ? 1 : 0].c)
+export const glow = (m: MarkName) => MARKS[m][m === 'hq' || m === 'marketing' ? 1 : 0].c

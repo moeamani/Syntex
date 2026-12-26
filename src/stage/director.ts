@@ -6,6 +6,7 @@ import { Engine, type Frame } from './engine'
 import * as F from './forms'
 import { CAMERA, clamp, lerpMatrix, mix, perspective, smooth, VIEW_H } from './math'
 import { type Pose, POSES, type PoseSpec, type View } from './poses'
+import { ringAt } from './ring'
 import type { SceneCue, ScreenForm } from './scenes'
 
 type Scene = SceneCue & { a: number; b: number; T: number; L: number }
@@ -73,6 +74,10 @@ export class Director {
   private vw = 1
   private vh = 1
   private y = 0
+  /** The scroll position as drawn: slightly behind the page, so that everything moves softly together. */
+  get at() {
+    return this.y
+  }
   private born = performance.now()
   private last = 0
   private slow = 0
@@ -403,7 +408,7 @@ export class Director {
   }
 
   private page(y: number) {
-    this.hero?.style.setProperty('--hs', this.calm ? '0' : clamp(y / this.vh).toFixed(3))
+    this.hero?.style.setProperty('--hs', clamp(y / this.vh).toFixed(3))
     for (const c of this.captions) c.el.classList.toggle('on', y >= c.a && y < c.b)
     const q = (y - this.ticksAt.T) / this.ticksAt.L
     this.ticks.forEach((i, n) => i.style.setProperty('--w', clamp(q * this.ticks.length - n).toFixed(3)))
@@ -425,9 +430,8 @@ export class Director {
       const rim = clamp(end.h - vh * (tall ? 0.13 : 0.15), vh * 0.06, vh * 0.34)
       return { x: vw / 2, y: mix(vh * 1.35, rim, c) + r, r, amt: smooth(0, 0.5, c), side: -1 }
     }
-    const h = clamp(y / vh)
-    const r = (tall ? Math.max(vw * 0.86, vh * 0.47) : Math.min(vw * 0.47, vh * 0.8)) * (1 + h * 0.35)
-    return { x: vw / 2, y: (tall ? vh * 0.345 : vh * 0.075) - h * vh * 0.1, r, amt: this.topDisc ? 1 - smooth(0.12, 0.8, h) : 0, side: 1 }
+    const ring = ringAt(y, vw, vh, this.calm)
+    return { x: ring.x, y: ring.y, r: ring.r, amt: this.topDisc ? ring.dots : 0, side: 1 }
   }
 
   private pose(s: Scene, y: number): Pose {
@@ -454,7 +458,7 @@ export class Director {
     const { engine: e, scenes, vw, vh, tall, calm, pointer } = this
     // On the home page only the first screen uses the stage. The rest covers it.
     const flat = this.main?.hasAttribute('data-flat')
-    if (!e || e.lost || (flat && y > vh * 1.15)) return
+    if (!e || e.lost || (flat && y > vh * 1.6)) return
     let from: Shot
     let to: Shot
     let m = 0
@@ -515,7 +519,7 @@ export class Director {
       pointer: [pointer.x, pointer.y, calm ? 0 : pointer.p],
       pitch: tall ? 5.2 : 6,
       eclipse: [d.x, d.y, d.r, d.amt * intro * (this.carry && !ending ? arrive : 1)],
-      light: [angle, ending ? 5.5 : 3.1, ending ? -1 : 1, Math.min(vw * 0.075, vh * 0.08)],
+      light: [angle, ending ? 5.5 : 3.1, ending ? -1 : 1, Math.min(vw * 0.075, vh * 0.08) * (ending || !this.topDisc ? 1 : 1 - 0.55 * ringAt(y, vw, vh, calm).k)],
       sun: [vw * 0.5, vh * 0.5, Math.max(vw * (tall ? 0.95 : 0.5), vh * 0.62), mix(from.spec.sun ?? 0, to.spec.sun ?? 0, m)],
     }
     e.draw(frame)

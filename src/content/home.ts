@@ -32,8 +32,8 @@ export const home: Record<Lang, HomeCopy> = {
       ],
     },
     steps: [
-      { mark: 'ideas', title: 'Idea', text: 'What takes too much of your time?', soft: 'Tell us in your own words.' },
-      { mark: 'pm', title: 'Plan', text: 'Which part should AI do?', soft: 'We map the work and mark what a person still decides.' },
+      { mark: 'hq', title: 'Idea', text: 'What takes too much of your time?', soft: 'Tell us in your own words.' },
+      { mark: 'backend', title: 'Plan', text: 'Which part should AI do?', soft: 'We map the work and mark what a person still decides.' },
       { mark: 'design', title: 'Design', text: 'Why would anyone trust the answer?', soft: 'Because it shows where it came from.' },
       { mark: 'frontend', title: 'Build', text: 'Does it work with real questions?', soft: 'You try a working version before launch.' },
     ],
@@ -52,9 +52,9 @@ export const home: Record<Lang, HomeCopy> = {
     rules: {
       title: 'Three rules', soft: 'for every AI feature we design.',
       items: [
-        { mark: 'ideas', title: 'Start with the job', text: 'AI goes where it saves someone work. Some screens don’t need it.' },
-        { mark: 'data', title: 'Show the source', text: 'People can see where an answer came from, and check it.' },
-        { mark: 'security', title: 'People decide', text: 'The product suggests. A person has the last word.' },
+        { mark: 'design', title: 'Start with the job', text: 'AI goes where it saves someone work. Some screens don’t need it.' },
+        { mark: 'backend', title: 'Show the source', text: 'People can see where an answer came from, and check it.' },
+        { mark: 'seo', title: 'People decide', text: 'The product suggests. A person has the last word.' },
       ],
     },
     footer: { services: 'Services', list: ['Product design', 'Front-end', 'Back-end', 'SEO', 'Marketing'], pages: 'Pages', contact: 'Contact' },
@@ -74,8 +74,8 @@ export const home: Record<Lang, HomeCopy> = {
       ],
     },
     steps: [
-      { mark: 'ideas', title: 'ایده', text: 'چه کاری بیش از حد وقت می‌گیرد؟', soft: 'با زبان خودتان بگویید.' },
-      { mark: 'pm', title: 'برنامه', text: 'کدام بخش را هوش مصنوعی انجام دهد؟', soft: 'مسیر کار را می‌کشیم و تصمیم‌های آدم‌ها را جدا می‌کنیم.' },
+      { mark: 'hq', title: 'ایده', text: 'چه کاری بیش از حد وقت می‌گیرد؟', soft: 'با زبان خودتان بگویید.' },
+      { mark: 'backend', title: 'برنامه', text: 'کدام بخش را هوش مصنوعی انجام دهد؟', soft: 'مسیر کار را می‌کشیم و تصمیم‌های آدم‌ها را جدا می‌کنیم.' },
       { mark: 'design', title: 'طراحی', text: 'چرا کسی باید به جواب اعتماد کند؟', soft: 'چون نشان می‌دهد از کجا آمده است.' },
       { mark: 'frontend', title: 'ساخت', text: 'با پرسش‌های واقعی هم کار می‌کند؟', soft: 'پیش از انتشار، نسخهٔ آماده را امتحان می‌کنید.' },
     ],
@@ -94,9 +94,9 @@ export const home: Record<Lang, HomeCopy> = {
     rules: {
       title: 'سه قاعده', soft: 'برای هر قابلیت هوش مصنوعی.',
       items: [
-        { mark: 'ideas', title: 'اول، خود کار', text: 'هوش مصنوعی جایی می‌آید که از کار کسی کم کند. بعضی صفحه‌ها لازمش ندارند.' },
-        { mark: 'data', title: 'منبع پیداست', text: 'کاربر می‌بیند جواب از کجا آمده و می‌تواند بررسی‌اش کند.' },
-        { mark: 'security', title: 'تصمیم با آدم‌هاست', text: 'محصول پیشنهاد می‌دهد؛ حرف آخر را آدم می‌زند.' },
+        { mark: 'design', title: 'اول، خود کار', text: 'هوش مصنوعی جایی می‌آید که از کار کسی کم کند. بعضی صفحه‌ها لازمش ندارند.' },
+        { mark: 'backend', title: 'منبع پیداست', text: 'کاربر می‌بیند جواب از کجا آمده و می‌تواند بررسی‌اش کند.' },
+        { mark: 'seo', title: 'تصمیم با آدم‌هاست', text: 'محصول پیشنهاد می‌دهد؛ حرف آخر را آدم می‌زند.' },
       ],
     },
     footer: { services: 'خدمات', list: ['طراحی محصول', 'فرانت‌اند', 'بک‌اند', 'سئو', 'مارکتینگ'], pages: 'صفحه', contact: 'تماس' },

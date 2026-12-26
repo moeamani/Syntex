@@ -1,10 +1,9 @@
 import { copy, digits, EMAIL, type Lang, PHONE } from '@/content/copy'
 import { home } from '@/content/home'
-import { cues } from '@/stage/scenes'
-import { Depth } from './home/Depth'
 import { Finish } from './home/Finish'
 import { Flight } from './home/Flight'
-import { Gather, HeroLogo } from './home/Pixels'
+import { Opening } from './home/Opening'
+import { Gather } from './home/Pixels'
 import { Slabs } from './home/Slabs'
 import { Steps } from './home/Steps'
 import { Wave } from './home/Wave'
@@ -16,10 +15,8 @@ export function Home({ lang }: { lang: Lang }) {
   const c = copy[lang]
   return (
     <main id="main" className="hm" data-flat>
-      <section id="top" className="hero" data-hero data-disc="top" data-mark="hq" {...cues([{ form: 'rim', pose: 'rim', hold: [0, 0.58] }], 'cross')}>
-        <HeroLogo />
+      <Opening lines={t.statement}>
         <div className="hc">
-          <div className="spot" />
           <h1>
             <span className="ln">
               <span>{t.hero.lines[0]} </span>
@@ -40,16 +37,14 @@ export function Home({ lang }: { lang: Lang }) {
             </a>
           </p>
         </div>
-      </section>
-
-      <Depth lines={t.statement} />
+      </Opening>
       <Steps t={t} />
 
       <Wave to="dark" />
       <Flight rows={t.flight.rows} title={t.flight.title} />
       <Wave to="light" />
 
-      <section className="rules light" id="rules" data-mark="security">
+      <section className="rules light" id="rules" data-mark="seo">
         <Words text={t.rules.title} soft={t.rules.soft} />
         <ul>
           {t.rules.items.map((r) => (

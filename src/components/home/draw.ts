@@ -77,14 +77,8 @@ export function fit(c: HTMLCanvasElement, max = 2) {
 export function drawMark(ctx: CanvasRenderingContext2D, name: MarkName) {
   ctx.lineWidth = STROKE
   for (const s of MARKS[name]) {
-    const p = new Path2D(s.d)
-    if (s.fill) {
-      ctx.fillStyle = s.c
-      ctx.fill(p)
-    } else {
-      ctx.strokeStyle = s.c
-      ctx.stroke(p)
-    }
+    ctx.strokeStyle = s.c
+    ctx.stroke(new Path2D(s.d))
   }
 }
 
