@@ -7,3 +7,6 @@ export const alternates = (lang: string, path = '') => ({
   canonical: `/${lang}${path}`,
   languages: { ...Object.fromEntries(LANGS.map((l) => [l, `/${l}${path}`])), 'x-default': `/${DEFAULT_LANG}${path}` },
 })
+
+/** Client projects stay in the CMS and off the public site until this is true. */
+export const SHOW_PROJECTS: boolean = false

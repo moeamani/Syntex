@@ -9,6 +9,19 @@ export const smooth = (a: number, b: number, v: number) => {
 }
 export const isCalm = () => document.documentElement.classList.contains('calm')
 
+/** Drops the resolution of the drawn scenes on slower machines, never the picture. */
+export const pace = { k: 1, slow: 0.016, count: 0, last: 0 }
+function tick(now: number) {
+  if (now === pace.last) return
+  const dt = Math.min(0.1, (now - pace.last) / 1000)
+  pace.last = now
+  pace.slow = pace.slow * 0.95 + dt * 0.05
+  if (++pace.count > 90 && pace.slow > 0.023 && pace.k > 0.6) {
+    pace.k *= 0.85
+    pace.count = 0
+  }
+}
+
 /** Runs every frame while the element is near the window. With reduced motion, only when the page scrolls. */
 export function useFrame<T extends HTMLElement>(ref: RefObject<T | null>, draw: (el: T, time: number, calm: boolean) => void) {
   const latest = useRef(draw)
@@ -24,6 +37,7 @@ export function useFrame<T extends HTMLElement>(ref: RefObject<T | null>, draw: 
     let lastW = 0
     const loop = (now: number) => {
       id = near ? requestAnimationFrame(loop) : 0
+      tick(now)
       const calm = isCalm()
       if (calm && lastY === scrollY && lastW === innerWidth) return
       lastY = scrollY
@@ -105,4 +119,42 @@ export function lamps(name: MarkName, n: number) {
     }
   cache.set(key, out)
   return out
+}
+
+/** The pointer inside an element, eased: x, y, how present it is, and how far it leans from the middle (-1 to 1). */
+export function usePointer() {
+  const raw = useRef({ x: 0, y: 0, on: false })
+  const at = useRef([-999, -999, 0, 0, 0] as [number, number, number, number, number])
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') raw.current = { x: e.clientX, y: e.clientY, on: true }
+    }
+    const gone = () => {
+      raw.current.on = false
+    }
+    addEventListener('pointermove', move, { passive: true })
+    document.documentElement.addEventListener('pointerleave', gone)
+    return () => {
+      removeEventListener('pointermove', move)
+      document.documentElement.removeEventListener('pointerleave', gone)
+    }
+  }, [])
+  return useRef((el: Element, calm: boolean) => {
+    const { x, y, on } = raw.current
+    const b = el.getBoundingClientRect()
+    const v = at.current
+    const inside = !calm && on && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom
+    const px = x - b.left
+    const py = y - b.top
+    if (v[2] < 0.02 && inside) {
+      v[0] = px
+      v[1] = py
+    }
+    v[0] += (px - v[0]) * 0.14
+    v[1] += (py - v[1]) * 0.14
+    v[2] += ((inside ? 1 : 0) - v[2]) * 0.07
+    v[3] += ((inside ? (px / b.width) * 2 - 1 : 0) - v[3]) * 0.05
+    v[4] += ((inside ? (py / b.height) * 2 - 1 : 0) - v[4]) * 0.05
+    return v
+  }).current
 }

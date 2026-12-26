@@ -16,6 +16,7 @@ export function Bar({ lang }: { lang: Lang }) {
   const [small, setSmall] = useState(false)
   const [mark, setMark] = useState<MarkName>('hq')
   const [light, setLight] = useState(false)
+  const [gone, setGone] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const dock = useRef<HTMLDivElement>(null)
   const other: Lang = lang === 'fa' ? 'en' : 'fa'
@@ -35,7 +36,9 @@ export function Bar({ lang }: { lang: Lang }) {
       const at = (h: number) => [...document.querySelectorAll<HTMLElement>('main > section')].find((s) => { const b = s.getBoundingClientRect(); return b.top <= h && b.bottom > h })
       const now = at(innerHeight * 0.5)?.dataset.mark
       if (now) setMark(now as MarkName)
-      setLight(!!at(30)?.classList.contains('light'))
+      const top = at(30)
+      setLight(!!top && (top.classList.contains('light') || top.dataset.lit === '1'))
+      setGone(!!document.getElementById('contact') && document.getElementById('contact')!.getBoundingClientRect().top < innerHeight * 0.45)
     }
     const ask = () => {
       if (!id) id = requestAnimationFrame(look)
@@ -53,12 +56,16 @@ export function Bar({ lang }: { lang: Lang }) {
     const onDown = (e: PointerEvent) => !dock.current?.contains(e.target as Node) && setOpen(false)
     setMark('hq')
     look()
+    // Pinned sections change their logo a moment after the scroll.
+    const watch = new MutationObserver(ask)
+    watch.observe(document.querySelector('main')!, { subtree: true, attributeFilter: ['data-mark', 'data-lit'] })
     addEventListener('scroll', ask, { passive: true })
     addEventListener('keydown', onKey)
     addEventListener('pointerdown', onDown)
     return () => {
       cancelAnimationFrame(id)
       clearTimeout(rest)
+      watch.disconnect()
       removeEventListener('scroll', ask)
       removeEventListener('keydown', onKey)
       removeEventListener('pointerdown', onDown)
@@ -66,9 +73,9 @@ export function Bar({ lang }: { lang: Lang }) {
   }, [path])
 
   const links = [
-    { href: `/${lang}#services`, text: t.nav.services },
-    { href: `/${lang}#work`, text: t.nav.work },
-    { href: `/${lang}#process`, text: t.nav.process },
+    { href: `/${lang}#services`, text: home[lang].nav.services },
+    { href: `/${lang}#process`, text: home[lang].nav.process },
+    { href: `/${lang}#rules`, text: home[lang].nav.rules },
   ]
   return (
     <header>
@@ -82,7 +89,7 @@ export function Bar({ lang }: { lang: Lang }) {
           {t.other}
         </a>
       </div>
-      <div ref={dock} className={`dock${small && !open ? ' small' : ''}${open ? ' open' : ''}`}>
+      <div ref={dock} className={`dock${small && !open ? ' small' : ''}${open ? ' open' : ''}${gone ? ' gone' : ''}`}>
         <button ref={button} type="button" aria-expanded={open || !small} aria-controls="menu" onClick={() => (small ? (setSmall(false), setOpen(true)) : setOpen(!open))}>
           <Mark key={mark} name={mark} />
           <span className="sr-only">{t.menu}</span>

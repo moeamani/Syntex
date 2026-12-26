@@ -4,7 +4,10 @@ import { copy, digits, EMAIL, type Lang, PHONE } from '@/content/copy'
 import { home } from '@/content/home'
 import { getDirector } from '@/stage/director'
 import { Go } from './Go'
-import { Device } from './home/Led'
+import type { MarkName } from '@/content/marks'
+import { Mark } from './home/Mark'
+
+const ROW: MarkName[] = ['hq', 'design', 'frontend', 'backend', 'seo', 'marketing', 'motion', 'data', 'security', 'ideas', 'pm']
 
 export function Footer({ lang }: { lang: Lang }) {
   const [calm, setCalm] = useState(false)
@@ -14,20 +17,24 @@ export function Footer({ lang }: { lang: Lang }) {
   return (
     <footer className="end">
       <div className="endtop">
-        <Device marks={['hq', ...t.services.rows.map((r) => r.mark)]} names={t.names} label />
+        <div className="row" aria-hidden="true">
+          {ROW.map((m) => (
+            <Mark key={m} name={m} />
+          ))}
+        </div>
         <nav aria-label={t.footer.pages}>
           <div>
             <h2>{t.footer.services}</h2>
-            {t.services.rows.map((r) => (
-              <Go key={r.mark} href={`/${lang}#services`}>
-                {r.title}
+            {t.footer.list.map((name) => (
+              <Go key={name} href={`/${lang}#services`}>
+                {name}
               </Go>
             ))}
           </div>
           <div>
             <h2>{t.footer.pages}</h2>
-            <Go href={`/${lang}#work`}>{c.nav.work}</Go>
-            <Go href={`/${lang}#process`}>{c.nav.process}</Go>
+            <Go href={`/${lang}#process`}>{t.nav.process}</Go>
+            <Go href={`/${lang}#rules`}>{t.nav.rules}</Go>
           </div>
           <div>
             <h2>{t.footer.contact}</h2>

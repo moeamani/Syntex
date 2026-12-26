@@ -24,7 +24,7 @@
 @layer base {
   :root { --gut: clamp(20px, 4vw, 64px); }
   [lang='fa'] {
-    --font-display: Peyda, 'Vazirmatn Variable', Tahoma, sans-serif;
+    --font-display: Peyda, 'Alexandria Variable', 'Vazirmatn Variable', Tahoma, sans-serif;
     --font-text: Peyda, 'Vazirmatn Variable', Tahoma, sans-serif;
     --font-mono: Peyda, 'Vazirmatn Variable', Tahoma, sans-serif;
   }

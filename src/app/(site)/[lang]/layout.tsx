@@ -1,3 +1,4 @@
+import '@fontsource-variable/alexandria'
 import '@fontsource-variable/funnel-display'
 import '@fontsource-variable/funnel-sans'
 import '@fontsource-variable/geist-mono'
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   }
 }
 
-// Peyda needs a licence, so its files are not in the repository. Vazirmatn stands in until they are added.
+// Peyda needs a licence, so its files are not in the repository. Alexandria and Vazirmatn stand in until they are added.
 const PEYDA = [['Peyda-Medium.woff2', 400, 500], ['Peyda-SemiBold.woff2', 600, 700]] as const
 const peyda = PEYDA.filter(([file]) => existsSync(path.join(process.cwd(), 'public/fonts/licensed', file)))
   .map(([file, a, b]) => `@font-face{font-family:Peyda;src:url(/fonts/licensed/${file}) format('woff2');font-weight:${a} ${b};font-display:swap}`)

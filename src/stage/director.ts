@@ -342,12 +342,12 @@ export class Director {
 
   private place(target: Element) {
     if (target.matches('[data-disc="end"]')) return document.documentElement.scrollHeight - innerHeight
-    return this.top(target) + (target.classList.contains('track') ? this.vh * 0.12 : 0)
+    return this.top(target) + (target.classList.contains('track') ? this.vh * 0.12 : target.classList.contains('flight') ? this.vh * 0.45 : 0)
   }
 
-  scrollTo(target: Element) {
-    const y = this.place(target)
-    if (this.lenis) this.lenis.scrollTo(y, { duration: 1.6 })
+  scrollTo(target: Element | number) {
+    const y = typeof target === 'number' ? target : this.place(target)
+    if (this.lenis) this.lenis.scrollTo(y, { duration: 1.6, easing: (t) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2) })
     else scrollTo(0, y)
   }
 
@@ -358,7 +358,7 @@ export class Director {
     this.lenis?.destroy()
     this.lenis = null
     if (!v) {
-      this.lenis = new Lenis({ lerp: 0.11 })
+      this.lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95 })
       this.lenis.on('scroll', ScrollTrigger.update)
     }
     this.dirty = true
@@ -426,7 +426,7 @@ export class Director {
       return { x: vw / 2, y: mix(vh * 1.35, rim, c) + r, r, amt: smooth(0, 0.5, c), side: -1 }
     }
     const h = clamp(y / vh)
-    const r = (tall ? Math.max(vw * 0.86, vh * 0.47) : Math.min(vw * 0.43, vh * 0.8)) * (1 + h * 0.35)
+    const r = (tall ? Math.max(vw * 0.86, vh * 0.47) : Math.min(vw * 0.47, vh * 0.8)) * (1 + h * 0.35)
     return { x: vw / 2, y: (tall ? vh * 0.345 : vh * 0.075) - h * vh * 0.1, r, amt: this.topDisc ? 1 - smooth(0.12, 0.8, h) : 0, side: 1 }
   }
 
@@ -452,8 +452,9 @@ export class Director {
 
   private paint(y: number) {
     const { engine: e, scenes, vw, vh, tall, calm, pointer } = this
-    // The home page draws its own scenes and covers the stage.
-    if (!e || e.lost || this.main?.hasAttribute('data-flat')) return
+    // On the home page only the first screen uses the stage. The rest covers it.
+    const flat = this.main?.hasAttribute('data-flat')
+    if (!e || e.lost || (flat && y > vh * 1.15)) return
     let from: Shot
     let to: Shot
     let m = 0
@@ -513,6 +514,7 @@ export class Director {
       sweep: calm ? 0.55 : (t * 0.11) % 1.25,
       pointer: [pointer.x, pointer.y, calm ? 0 : pointer.p],
       pitch: tall ? 5.2 : 6,
+      hue: flat ? 1 : 0,
       eclipse: [d.x, d.y, d.r, d.amt * intro * (this.carry && !ending ? arrive : 1)],
       light: [angle, ending ? 5.5 : 3.1, ending ? -1 : 1, Math.min(vw * 0.075, vh * 0.08)],
       sun: [vw * 0.5, vh * 0.5, Math.max(vw * (tall ? 0.95 : 0.5), vh * 0.62), mix(from.spec.sun ?? 0, to.spec.sun ?? 0, m)],

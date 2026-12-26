@@ -1,6 +1,7 @@
 'use client'
 import { useRef, useState } from 'react'
 import type { HomeCopy } from '@/content/home'
+import { getDirector } from '@/stage/director'
 import { clamp, useFrame } from './draw'
 import { Mark } from './Mark'
 
@@ -20,7 +21,7 @@ export function Steps({ t }: { t: HomeCopy }) {
   })
   const go = (i: number) => {
     const el = ref.current!
-    scrollTo({ top: el.offsetTop + ((el.offsetHeight - innerHeight) * (i + 0.5)) / n })
+    getDirector()?.scrollTo(el.offsetTop + ((el.offsetHeight - innerHeight) * (i + 0.5)) / n)
   }
   return (
     <section className="steps light" id="process" ref={ref} data-mark={t.steps[step].mark} data-at={step}>
@@ -33,7 +34,7 @@ export function Steps({ t }: { t: HomeCopy }) {
                   <span className="tile">
                     <Mark name={s.mark} />
                   </span>
-                  {s.title}
+                  <span className="sr-only">{s.title}</span>
                 </button>
               </li>
             ))}
@@ -105,6 +106,8 @@ export function Steps({ t }: { t: HomeCopy }) {
             </div>
           </div>
           <small>{t.example}</small>
+          <span className="toast t1">{d.sent}</span>
+          <span className="toast t2">{d.ready}</span>
         </div>
       </div>
     </section>

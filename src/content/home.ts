@@ -3,40 +3,34 @@ import type { MarkName } from './marks'
 
 type Row = { mark: MarkName; title: string; text: string }
 export type HomeCopy = {
-  names: Record<MarkName, string>
   talk: string
-  hero: { lines: string[]; gold: string; sub: string }
+  hero: { lines: string[]; last: string; sub: string; more: string }
   statement: string[]
-  services: { title: string; sub: string; rows: (Row & { ask: string })[] }
-  work: { title: string; soft: string }
+  flight: { title: string; rows: { mark: MarkName; words: [string, string, string]; text: string }[] }
   steps: (Row & { soft: string })[]
   example: string
-  demo: { to: string; team: string; message: string; inbox: string; questions: string[]; draft: string; asked: string; answer: string; sources: string; list: string[]; edit: string; send: string; person: string; address: string; product: string }
-  team: { title: string; soft: string; text: string }
-  clients: string
+  demo: { to: string; team: string; message: string; inbox: string; questions: string[]; draft: string; asked: string; answer: string; sources: string; list: string[]; edit: string; send: string; person: string; address: string; product: string; sent: string; ready: string }
+  gather: { a: string; b: [string, string] }
+  nav: { services: string; process: string; rules: string }
   rules: { title: string; soft: string; items: Row[] }
-  tunnel: { a: string; b: string }
-  footer: { services: string; pages: string; contact: string }
+  footer: { services: string; list: string[]; pages: string; contact: string }
 }
 
 export const home: Record<Lang, HomeCopy> = {
   en: {
-    names: { hq: 'Syntex', design: 'Design', frontend: 'Front-end', backend: 'Back-end', seo: 'SEO', marketing: 'Marketing', motion: 'Motion', data: 'Data', security: 'Security', ideas: 'Ideas', pm: 'Project management' },
     talk: 'Contact us',
-    hero: { lines: ['We design and build', 'digital products with'], gold: 'AI built in.', sub: 'For organizations, universities and businesses, from the first idea to launch and marketing.' },
+    hero: { lines: ['We design digital products', 'with AI'], last: 'built in', sub: 'For organizations, universities and businesses, from the first idea to launch and marketing.', more: 'See what we do' },
     statement: ['Adding AI to a product is the easy part.', 'People still have to understand it, trust it and finish what they came to do.', 'That part is design.'],
-    services: {
+    flight: {
       title: 'What we do',
-      sub: 'Take one of these, or all of them on the same project.',
       rows: [
-        { mark: 'design', title: 'AI product design', ask: 'What should AI do, and what should stay with people?', text: 'We decide where AI helps, then design the screens around it. Also websites, design systems, branding and illustration.' },
-        { mark: 'frontend', title: 'Front-end', ask: 'Will it feel right on every screen?', text: 'The part people see and touch, built the way it was designed, on phones and desktops.' },
-        { mark: 'backend', title: 'Back-end', ask: 'Will it hold up when everyone logs in at once?', text: 'On Greenoly’s Student Day a free course overloaded the servers. We put the requests in a queue.' },
-        { mark: 'seo', title: 'SEO', ask: 'Will people find it when they search?', text: 'Structure, speed and content that search engines can read.' },
-        { mark: 'marketing', title: 'Marketing', ask: 'How will the right people hear about it?', text: 'Ads and campaigns, run by the same team that built the product.' },
+        { mark: 'design', words: ['ideas', 'take', 'shape'], text: 'Product design, with AI where it saves someone work. Also websites, design systems and branding.' },
+        { mark: 'frontend', words: ['made', 'to', 'touch'], text: 'Front-end development for phones and desktops, true to the design.' },
+        { mark: 'backend', words: ['built', 'to', 'hold'], text: 'Back-end development that stays up when everyone logs in at once.' },
+        { mark: 'seo', words: ['easy', 'to', 'find'], text: 'SEO: structure, speed and content that search engines can read.' },
+        { mark: 'marketing', words: ['word', 'gets', 'out'], text: 'Ads and campaigns, run by the team that built the product.' },
       ],
     },
-    work: { title: 'Platforms we designed and built', soft: 'and what each one does.' },
     steps: [
       { mark: 'ideas', title: 'Idea', text: 'What takes too much of your time?', soft: 'Tell us in your own words.' },
       { mark: 'pm', title: 'Plan', text: 'Which part should AI do?', soft: 'We map the work and mark what a person still decides.' },
@@ -51,10 +45,10 @@ export const home: Record<Lang, HomeCopy> = {
       draft: 'Suggested answer', asked: 'Can I drop a course after week six?',
       answer: 'Yes, until the end of week eight, if your adviser approves the request.',
       sources: 'Where this came from', list: ['Study regulations, article 14', 'Academic calendar, autumn'],
-      edit: 'Edit', send: 'Send', person: 'A person reviews every answer', address: 'student-office.example', product: 'Student office',
+      edit: 'Edit', send: 'Send', person: 'A person reviews every answer', address: 'student-office.example', product: 'Student office', sent: 'Message sent', ready: 'Ready to try',
     },
-    team: { title: 'One team.', soft: 'Every department in it.', text: 'Design, code, search and marketing sit on the same project, so you explain your idea once.' },
-    clients: 'Teams we have worked with',
+    gather: { a: 'Design, code, search, marketing.', b: ['One team.', 'You explain your idea once.'] },
+    nav: { services: 'Services', process: 'Process', rules: 'Our AI rules' },
     rules: {
       title: 'Three rules', soft: 'for every AI feature we design.',
       items: [
@@ -63,26 +57,22 @@ export const home: Record<Lang, HomeCopy> = {
         { mark: 'security', title: 'People decide', text: 'The product suggests. A person has the last word.' },
       ],
     },
-    tunnel: { a: 'A sketch, a spreadsheet, one sentence.', b: 'Any of them is enough to start.' },
-    footer: { services: 'Services', pages: 'Syntex', contact: 'Contact' },
+    footer: { services: 'Services', list: ['Product design', 'Front-end', 'Back-end', 'SEO', 'Marketing'], pages: 'Pages', contact: 'Contact' },
   },
   fa: {
-    names: { hq: 'سینتکس', design: 'طراحی', frontend: 'فرانت‌اند', backend: 'بک‌اند', seo: 'سئو', marketing: 'مارکتینگ', motion: 'موشن', data: 'داده', security: 'امنیت', ideas: 'ایده', pm: 'مدیریت پروژه' },
     talk: 'تماس با ما',
-    hero: { lines: ['محصول دیجیتال می‌سازیم؛', 'با هوش مصنوعی'], gold: 'در دل محصول.', sub: 'برای سازمان‌ها، دانشگاه‌ها و کسب‌وکارها؛ از ایدهٔ اول تا انتشار و بازاریابی.' },
+    hero: { lines: ['محصول دیجیتال می‌سازیم', 'با هوش مصنوعی'], last: 'در دلش', sub: 'برای سازمان‌ها، دانشگاه‌ها و کسب‌وکارها؛ از ایدهٔ اول تا انتشار و بازاریابی.', more: 'ببینید چه می‌کنیم' },
     statement: ['اضافه‌کردن هوش مصنوعی به محصول، بخش آسان کار است.', 'آدم‌ها هنوز باید آن را بفهمند، به آن اعتماد کنند و کارشان را تمام کنند.', 'این بخش، کار طراحی است.'],
-    services: {
+    flight: {
       title: 'چه کار می‌کنیم',
-      sub: 'یکی را انتخاب کنید، یا همه را در یک پروژه.',
       rows: [
-        { mark: 'design', title: 'طراحی محصول با هوش مصنوعی', ask: 'چه کاری با هوش مصنوعی باشد و چه کاری با آدم‌ها؟', text: 'مشخص می‌کنیم هوش مصنوعی کجا به درد می‌خورد و صفحه‌ها را دور آن طراحی می‌کنیم. وب‌سایت، سیستم طراحی، برندینگ و تصویرسازی هم با ما.' },
-        { mark: 'frontend', title: 'فرانت‌اند', ask: 'روی هر صفحه‌نمایشی درست کار می‌کند؟', text: 'همان چیزی که کاربر می‌بیند و لمس می‌کند؛ مطابق طراحی، روی موبایل و دسکتاپ.' },
-        { mark: 'backend', title: 'بک‌اند', ask: 'اگر همه با هم وارد شوند، سرپا می‌ماند؟', text: 'روز دانش‌آموز، دورهٔ رایگان گرینولی سرورها را زیر فشار برد. درخواست‌ها را در صف گذاشتیم.' },
-        { mark: 'seo', title: 'سئو', ask: 'کسی که جست‌وجو می‌کند، پیدایش می‌کند؟', text: 'ساختار، سرعت و محتوایی که موتورهای جست‌وجو بتوانند بخوانند.' },
-        { mark: 'marketing', title: 'مارکتینگ', ask: 'آدم درست چطور از آن باخبر می‌شود؟', text: 'تبلیغات و کمپین، با همان تیمی که محصول را ساخته است.' },
+        { mark: 'design', words: ['ایده', 'طرح', 'می‌شود'], text: 'طراحی محصول، با هوش مصنوعی هر جا که از کار کسی کم کند. وب‌سایت، سیستم طراحی و برندینگ هم با ما.' },
+        { mark: 'frontend', words: ['طرح', 'جان', 'می‌گیرد'], text: 'توسعهٔ فرانت‌اند برای موبایل و دسکتاپ، درست مطابق طراحی.' },
+        { mark: 'backend', words: ['زیر بار', 'سرپا', 'می‌ماند'], text: 'توسعهٔ بک‌اندی که وقتی همه با هم وارد می‌شوند، از کار نمی‌افتد.' },
+        { mark: 'seo', words: ['راحت', 'پیدا', 'می‌شود'], text: 'سئو؛ ساختار، سرعت و محتوایی که موتورهای جست‌وجو بتوانند بخوانند.' },
+        { mark: 'marketing', words: ['حرفش', 'همه‌جا', 'می‌پیچد'], text: 'تبلیغات و کمپین، با همان تیمی که محصول را ساخته است.' },
       ],
     },
-    work: { title: 'پلتفرم‌هایی که طراحی کرده‌ایم و ساخته‌ایم', soft: 'و کاری که هر کدام انجام می‌دهد.' },
     steps: [
       { mark: 'ideas', title: 'ایده', text: 'چه کاری بیش از حد وقت می‌گیرد؟', soft: 'با زبان خودتان بگویید.' },
       { mark: 'pm', title: 'برنامه', text: 'کدام بخش را هوش مصنوعی انجام دهد؟', soft: 'مسیر کار را می‌کشیم و تصمیم‌های آدم‌ها را جدا می‌کنیم.' },
@@ -97,10 +87,10 @@ export const home: Record<Lang, HomeCopy> = {
       draft: 'جواب پیشنهادی', asked: 'بعد از هفتهٔ ششم می‌توانم درس حذف کنم؟',
       answer: 'بله، تا پایان هفتهٔ هشتم و به شرط تأیید استاد راهنما.',
       sources: 'این جواب از کجا آمده', list: ['آیین‌نامهٔ آموزشی، مادهٔ ۱۴', 'تقویم آموزشی، نیم‌سال پاییز'],
-      edit: 'ویرایش', send: 'ارسال', person: 'هر جواب را یک نفر بررسی می‌کند', address: 'student-office.example', product: 'ادارهٔ آموزش',
+      edit: 'ویرایش', send: 'ارسال', person: 'هر جواب را یک نفر بررسی می‌کند', address: 'student-office.example', product: 'ادارهٔ آموزش', sent: 'پیام فرستاده شد', ready: 'آمادهٔ امتحان',
     },
-    team: { title: 'یک تیم؛', soft: 'با همهٔ دپارتمان‌ها.', text: 'طراحی، کدنویسی، سئو و مارکتینگ روی یک پروژه‌اند؛ پس ایده‌تان را فقط یک بار توضیح می‌دهید.' },
-    clients: 'تیم‌هایی که با آن‌ها کار کرده‌ایم',
+    gather: { a: 'طراحی، کد، سئو، مارکتینگ.', b: ['یک تیم.', 'ایده‌تان را یک بار توضیح می‌دهید.'] },
+    nav: { services: 'خدمات', process: 'روند کار', rules: 'قاعده‌های ما' },
     rules: {
       title: 'سه قاعده', soft: 'برای هر قابلیت هوش مصنوعی.',
       items: [
@@ -109,7 +99,6 @@ export const home: Record<Lang, HomeCopy> = {
         { mark: 'security', title: 'تصمیم با آدم‌هاست', text: 'محصول پیشنهاد می‌دهد؛ حرف آخر را آدم می‌زند.' },
       ],
     },
-    tunnel: { a: 'یک طرح دستی، یک فایل اکسل، یک جمله.', b: 'هر کدام برای شروع کافی است.' },
-    footer: { services: 'خدمات', pages: 'سینتکس', contact: 'تماس' },
+    footer: { services: 'خدمات', list: ['طراحی محصول', 'فرانت‌اند', 'بک‌اند', 'سئو', 'مارکتینگ'], pages: 'صفحه', contact: 'تماس' },
   },
 }

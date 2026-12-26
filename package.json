@@ -19,6 +19,7 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@fontsource-variable/alexandria": "^6.0.0",
     "@fontsource-variable/funnel-display": "^6.0.0",
     "@fontsource-variable/funnel-sans": "^6.0.0",
     "@fontsource-variable/geist-mono": "^6.0.0",

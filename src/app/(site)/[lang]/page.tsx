@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getProjects } from '@/cms/queries'
 import { Home } from '@/components/Home'
 import { copy, EMAIL, isLang, PHONE } from '@/content/copy'
 import { alternates, SITE } from '@/content/site'
@@ -27,7 +26,7 @@ export default async function Page({ params }: Args) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about) }} />
-      <Home lang={lang} projects={await getProjects(lang)} />
+      <Home lang={lang} />
     </>
   )
 }
