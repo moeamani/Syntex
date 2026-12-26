@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# The CMS database and the original screenshots. These are client work: back them up, do not commit them.
+/data/
+/src/seed/originals/
+
+# Peyda is a licensed typeface. Buy it from Fontiran and put the files here.
+/public/fonts/licensed/

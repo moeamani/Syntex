@@ -1,0 +1,8 @@
+Rooyin (RooyinFreeFaNum Regular)
+Copyright (c) 2025 by www.fontiran.com (Mohammad Darvishi). All rights reserved.
+Rooyin is a trademark of www.fontiran.com (Mohammad Darvishi).
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://scripts.sil.org/OFL
+
+The file in this folder is a subset: only the Persian and basic Latin characters.
