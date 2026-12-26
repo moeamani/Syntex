@@ -4,7 +4,7 @@ import { Finish } from './home/Finish'
 import { Flight } from './home/Flight'
 import { Opening } from './home/Opening'
 import { Gather } from './home/Pixels'
-import { Slabs } from './home/Slabs'
+import { Rules } from './home/Rules'
 import { Steps } from './home/Steps'
 import { Wave } from './home/Wave'
 import { Words } from './home/Words'
@@ -44,18 +44,7 @@ export function Home({ lang }: { lang: Lang }) {
       <Flight rows={t.flight.rows} title={t.flight.title} />
       <Wave to="light" />
 
-      <section className="rules light" id="rules" data-mark="seo">
-        <Words text={t.rules.title} soft={t.rules.soft} />
-        <ul>
-          {t.rules.items.map((r) => (
-            <li key={r.mark}>
-              <Slabs mark={r.mark} />
-              <h3>{r.title}</h3>
-              <p>{r.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Rules t={t} rtl={lang === 'fa'} />
 
       <Wave to="dark" />
       <Gather a={t.gather.a} b={t.gather.b} />

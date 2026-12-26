@@ -32,88 +32,72 @@ void main(){
   col+=two*.05*exp(-max(x,0.)/(core*.9))*fold*solid*back;
   float s0=(1.-smoothstep(-.55/D,.55/D,a))*solid, s1=(1.-smoothstep(-.55/D,.55/D,b))*solid;
   // The light at the end: every outline thickens, from the logo outwards, until they meet.
-  float k=clamp((fill*(top+6.)-1.-max(u,-1.))/5.,0.,1.); float wide=k*k*(3.-2.*k)*.56; float on=k>0.?1.-smoothstep(wide-du/D,wide+.001,off):0.; on=max(on,smoothstep(.96,1.,k));
+  float k=clamp((fill*(top+6.)-1.-max(u,-1.))/5.,0.,1.); float wide=k*k*(3.-2.*k)*.56; float on=k>0.?1.-smoothstep(wide-du/D,wide+.001,off):0.; on=u<0.?smoothstep(0.,.45,k):max(on,smoothstep(.96,1.,k));
   col=mix(col,vec3(.961,.957,.937),on); A=max(A,on);
   float keep=1.-smoothstep(.42,.72,fill); col=mix(col,C[0],s0*keep); col=mix(col,C[1],s1*keep); A=max(A,max(s0,s1)*keep);
   col+=(n2(gl_FragCoord.xy)-.5)*.008*A; o=vec4(col,A);
 }`
 
-/** The logos in the order they form, and the sentence each one carries. The last one opens into the next section. */
-const ORDER: MarkName[] = ['design', 'frontend', 'marketing', 'hq']
-/** Screens scrolled when the first logo is whole, how long each one holds, and how long the change takes. */
+/** The logos in the order they form: how far the whole logo turns on its way there (degrees), and how long that and its stay take, in screens. */
+const PLAN: { mark: MarkName; turn: number; take: number; stay: number }[] = [
+  { mark: 'design', turn: 90, take: 0, stay: 0.7 },
+  { mark: 'frontend', turn: 45, take: 0.42, stay: 0.4 },
+  { mark: 'backend', turn: 180, take: 0.6, stay: 0.34 },
+  { mark: 'seo', turn: 180, take: 0.6, stay: 0.4 },
+  { mark: 'marketing', turn: 90, take: 0.48, stay: 0.7 },
+]
+/** The first and last logo each sentence stays for. */
+const SAID = [[0, 0], [1, 3], [4, 4]]
+/** Screens scrolled when the first logo is whole, and when every next one is. */
 const START = 1.2
-const HOLD = 0.82
-const TURN = 0.42
-const LIGHT = START + ORDER.length * (HOLD + TURN) - TURN - 0.35
+const AT = PLAN.map((_, i) => PLAN.slice(0, i).reduce((sum, p, j) => sum + p.stay + PLAN[j + 1].take, START))
+const until = (i: number) => AT[i] + PLAN[i].stay
+/** After the last logo the outlines open into the next section. */
+const LIGHT = until(PLAN.length - 1) + 0.06
 const LENGTH = LIGHT + 0.9
+const rad = (degrees: number) => (degrees * Math.PI) / 180
 
 type Pt = [number, number]
 type Piece = { pts: Pt[]; color: [number, number, number] }
 
-/** Every piece gets eight corners in the same order, so that one can fold into the next without crossing itself. */
+/**
+ * Every piece is a stroke, drawn as one side out and the other side back. Here each side gets four corners:
+ * a bracket has them, a chevron uses its bend twice, a bar gets two along its length. So bends open and close, and the stroke stays a stroke.
+ */
 function eight(pts: Pt[]) {
-  const out = [...pts]
-  while (out.length < 8) {
-    let best = 0
-    let long = 0
-    out.forEach((p, i) => {
-      const q = out[(i + 1) % out.length]
-      const l = Math.hypot(q[0] - p[0], q[1] - p[1])
-      if (l > long) [best, long] = [i, l]
-    })
-    const q = out[(best + 1) % out.length]
-    out.splice(best + 1, 0, [(out[best][0] + q[0]) / 2, (out[best][1] + q[1]) / 2])
+  const n = pts.length / 2
+  const side = (p: Pt[]): Pt[] => {
+    if (n === 4) return p
+    if (n === 3) return [p[0], p[1], p[1], p[2]]
+    const at = (k: number): Pt => [p[0][0] + (p[1][0] - p[0][0]) * k, p[0][1] + (p[1][1] - p[0][1]) * k]
+    return [p[0], at(1 / 3), at(2 / 3), p[1]]
   }
-  const area = out.reduce((s, p, i) => s + p[0] * out[(i + 1) % 8][1] - out[(i + 1) % 8][0] * p[1], 0)
-  return area < 0 ? out.reverse() : out
+  return [...side(pts.slice(0, n)), ...side(pts.slice(n))]
 }
-const center = (p: Pt[]): Pt => [p.reduce((s, q) => s + q[0], 0) / 8, p.reduce((s, q) => s + q[1], 0) / 8]
-/** How far one outline has to turn to lie on another, and how much is left over after that. */
-function fit(a: Pt[], b: Pt[]) {
-  const [p, q] = [center(a), center(b)]
-  let [dot, cross, all] = [0, 0, 0]
-  a.forEach(([x, y], i) => {
-    const [u, v, s, t] = [x - p[0], y - p[1], b[i][0] - q[0], b[i][1] - q[1]]
-    dot += u * s + v * t
-    cross += u * t - v * s
-    all += u * u + v * v + s * s + t * t
-  })
-  const angle = Math.atan2(cross, dot)
-  return { angle, cost: all - 2 * Math.hypot(dot, cross) + all * 0.04 * angle * angle + 2 * Math.hypot(p[0] - q[0], p[1] - q[1]) ** 2 }
+const spin = ([x, y]: Pt, r: number): Pt => [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]
+const cost = (a: Pt[], b: Pt[]) => a.reduce((sum, p, i) => sum + (p[0] - b[i][0]) ** 2 + (p[1] - b[i][1]) ** 2, 0)
+/** The same stroke, drawn from the end that leaves the least to change. */
+const align = (a: Pt[], b: Pt[]) => {
+  const back = [...b.slice(4), ...b.slice(0, 4)]
+  return cost(a, back) < cost(a, b) ? back : b
 }
-const align = (a: Pt[], b: Pt[]) =>
-  [...Array(8).keys()].map((t) => a.map((_, i) => b[(i + t) % 8])).map((pts) => ({ pts, cost: fit(a, pts).cost })).reduce((best, x) => (x.cost < best.cost ? x : best))
-/** One outline on its way to another: it turns and travels around the middle, and only then changes its shape. */
-function between(a: Pt[], b: Pt[], k: number): Pt[] {
-  if (k <= 0) return a
-  if (k >= 1) return b
-  const { angle } = fit(a, b)
-  const [p, q] = [center(a), center(b)]
-  const way = Math.atan2(p[0] * q[1] - p[1] * q[0], p[0] * q[0] + p[1] * q[1])
-  const at = Math.atan2(p[1], p[0]) + way * k
-  const far = Math.hypot(...p) * (1 - k) + Math.hypot(...q) * k
-  const turn = (x: number, y: number, r: number): Pt => [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]
-  return a.map(([x, y], i) => {
-    const home = turn(b[i][0] - q[0], b[i][1] - q[1], -angle)
-    const [u, v] = turn((x - p[0]) * (1 - k) + home[0] * k, (y - p[1]) * (1 - k) + home[1] * k, angle * k)
-    return [Math.cos(at) * far + u, Math.sin(at) * far + v]
-  })
-}
-let known: Piece[][] | null = null
-function pieces() {
+
+let known: { from: Piece[]; to: Piece[] }[] | null = null
+/** For every change: the logo that stands, and the next one turned back by the angle of the change. In between, all of it turns as one. */
+function changes() {
   if (known) return known
   known = []
-  for (const name of ORDER) {
-    const raw = partsOf(name).map((p) => ({ pts: eight(p.solid), color: p.color }))
-    const last = known.at(-1)
-    if (!last) known.push(raw)
-    else {
-      const fits = (order: number[]) => order.map((j, i) => ({ ...align(last[i].pts, raw[j].pts), color: raw[j].color }))
-      const [one, two] = [fits([0, 1]), fits([1, 0])]
-      const sum = (f: { cost: number }[]) => f[0].cost + f[1].cost
-      known.push(sum(one) <= sum(two) ? one : two)
-    }
+  let last = partsOf(PLAN[0].mark).map((p): Piece => ({ pts: eight(p.solid), color: p.color }))
+  for (const { mark, turn } of PLAN.slice(1)) {
+    const next = partsOf(mark).map((p): Piece => ({ pts: eight(p.solid).map((q) => spin(q, -rad(turn))), color: p.color }))
+    const fit = (order: number[]) => order.map((j, i): Piece => ({ pts: align(last[i].pts, next[j].pts), color: next[j].color }))
+    const rest = (f: Piece[]) => cost(last[0].pts, f[0].pts) + cost(last[1].pts, f[1].pts)
+    const [one, two] = [fit([0, 1]), fit([1, 0])]
+    const to = rest(one) <= rest(two) ? one : two
+    known.push({ from: last, to })
+    last = to.map((p) => ({ ...p, pts: p.pts.map((q) => spin(q, rad(turn))) }))
   }
+  known.push({ from: last, to: last })
   return known
 }
 
@@ -187,13 +171,13 @@ export function Opening({ lines, children }: { lines: string[]; children: ReactN
     const core = coreOf(w, h)
 
     // Which logo stands, and how far it has turned into the next.
-    const s = clamp((v - START) / (HOLD + TURN), 0, ORDER.length - 1)
-    const i = Math.min(ORDER.length - 1, Math.floor(s))
-    let k = smooth(HOLD / (HOLD + TURN), 1, s - i)
+    const i = Math.max(0, AT.findLastIndex((at) => v >= at))
+    const next = PLAN[i + 1]
+    let k = next ? smooth(until(i), AT[i + 1], v) : 0
     if (calm) k = Math.round(k)
     const fill = clamp((v - LIGHT) / (LENGTH - 0.04 - LIGHT))
     const formed = smooth(0.8, 1.2, v)
-    el.dataset.mark = v < 0.95 ? 'hq' : ORDER[k > 0.5 ? i + 1 : i]
+    el.dataset.mark = v < 0.95 ? 'hq' : PLAN[k > 0.5 ? i + 1 : i].mark
     el.dataset.lit = fill > 0.62 ? '1' : '0'
     el.dataset.past = v > 0.6 ? '1' : '0'
 
@@ -201,9 +185,10 @@ export function Opening({ lines, children }: { lines: string[]; children: ReactN
     let shown = 0
     const box = [0, 0, 0, 0]
     el.querySelectorAll<HTMLElement>('.says1').forEach((line, j) => {
-      const from = START + j * (HOLD + TURN)
+      const from = AT[SAID[j][0]]
+      const end = until(SAID[j][1])
       const a = smooth(from - 0.26, from + 0.06, v)
-      const b = smooth(from + HOLD - 0.06, from + HOLD + 0.2, v)
+      const b = smooth(end - 0.06, end + 0.18, v)
       const see = a * (1 - b)
       line.style.opacity = see.toFixed(3)
       line.style.visibility = see < 0.01 ? 'hidden' : 'visible'
@@ -232,15 +217,20 @@ export function Opening({ lines, children }: { lines: string[]; children: ReactN
       cv.width = W
       cv.height = H
     }
-    const all = pieces()
-    const next = all[Math.min(all.length - 1, i + 1)]
-    const size = (core / 262) * (calm ? 1 : 0.86 + 0.14 * formed + 0.05 * (s - i))
-    all[i].forEach((piece, n) => {
-      between(piece.pts, next[n].pts, k).forEach((p, j) => mem.v.set([p[0] * size, p[1] * size], (n * 8 + j) * 2))
+    const { from, to } = changes()[i]
+    // The first logo turns as the ring folds into it, every other one turns into the next.
+    const angle = calm ? (k ? rad(next?.turn ?? 0) : 0) : rad((next?.turn ?? 0) * k - PLAN[0].turn * (1 - smooth(0.7, 1.32, v)))
+    const size = (core / 262) * (calm ? 1 : 0.86 + 0.14 * formed + 0.05 * k * (1 - k) * 4)
+    from.forEach((piece, n) => {
+      piece.pts.forEach((p, j) => {
+        const q = to[n].pts[j]
+        const [x, y] = spin([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k], angle)
+        mem.v.set([x * size, y * size], (n * 8 + j) * 2)
+      })
       // Through paper white on the way, so two colours never mix into mud.
       const pale = Math.sin(Math.PI * k) ** 1.5 * 0.85
       for (let j = 0; j < 3; j++) {
-        const own = piece.color[j] + (next[n].color[j] - piece.color[j]) * k
+        const own = piece.color[j] + (to[n].color[j] - piece.color[j]) * k
         const c = own + (0.92 - own) * pale
         mem.c[n * 3 + j] = GOLD[j] + (c - GOLD[j]) * formed
       }

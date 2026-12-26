@@ -12,7 +12,7 @@ export type HomeCopy = {
   demo: { to: string; team: string; message: string; inbox: string; questions: string[]; draft: string; asked: string; answer: string; sources: string; list: string[]; edit: string; send: string; person: string; address: string; product: string; sent: string; ready: string }
   gather: { a: string; b: [string, string] }
   nav: { services: string; process: string; rules: string }
-  rules: { title: string; soft: string; items: Row[] }
+  rules: { title: string; soft: string; items: { title: string; text: string }[] }
   footer: { services: string; list: string[]; pages: string; contact: string }
 }
 
@@ -52,9 +52,9 @@ export const home: Record<Lang, HomeCopy> = {
     rules: {
       title: 'Three rules', soft: 'for every AI feature we design.',
       items: [
-        { mark: 'design', title: 'Start with the job', text: 'AI goes where it saves someone work. Some screens don’t need it.' },
-        { mark: 'backend', title: 'Show the source', text: 'People can see where an answer came from, and check it.' },
-        { mark: 'seo', title: 'People decide', text: 'The product suggests. A person has the last word.' },
+        { title: 'Start with the job', text: 'AI goes where it saves someone work. Some screens don’t need it.' },
+        { title: 'Show the source', text: 'People can see where an answer came from, and check it.' },
+        { title: 'People decide', text: 'The product suggests. A person has the last word.' },
       ],
     },
     footer: { services: 'Services', list: ['Product design', 'Front-end', 'Back-end', 'SEO', 'Marketing'], pages: 'Pages', contact: 'Contact' },
@@ -94,9 +94,9 @@ export const home: Record<Lang, HomeCopy> = {
     rules: {
       title: 'سه قاعده', soft: 'برای هر قابلیت هوش مصنوعی.',
       items: [
-        { mark: 'design', title: 'اول، خود کار', text: 'هوش مصنوعی جایی می‌آید که از کار کسی کم کند. بعضی صفحه‌ها لازمش ندارند.' },
-        { mark: 'backend', title: 'منبع پیداست', text: 'کاربر می‌بیند جواب از کجا آمده و می‌تواند بررسی‌اش کند.' },
-        { mark: 'seo', title: 'تصمیم با آدم‌هاست', text: 'محصول پیشنهاد می‌دهد؛ حرف آخر را آدم می‌زند.' },
+        { title: 'اول، خود کار', text: 'هوش مصنوعی جایی می‌آید که از کار کسی کم کند. بعضی صفحه‌ها لازمش ندارند.' },
+        { title: 'منبع پیداست', text: 'کاربر می‌بیند جواب از کجا آمده و می‌تواند بررسی‌اش کند.' },
+        { title: 'تصمیم با آدم‌هاست', text: 'محصول پیشنهاد می‌دهد؛ حرف آخر را آدم می‌زند.' },
       ],
     },
     footer: { services: 'خدمات', list: ['طراحی محصول', 'فرانت‌اند', 'بک‌اند', 'سئو', 'مارکتینگ'], pages: 'صفحه', contact: 'تماس' },
