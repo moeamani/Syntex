@@ -1,121 +1,198 @@
-import { copy, digits, type Lang } from '@/content/copy'
 import { dotsUrl, screensOf } from '@/cms/screens'
+import { copy, digits, EMAIL, type Lang, PHONE } from '@/content/copy'
+import { home } from '@/content/home'
+import type { MarkName } from '@/content/marks'
 import type { Project } from '@/payload-types'
-import { cues, formsOf, type SceneCue, type ScreenForm } from '@/stage/scenes'
-import { Contact } from './Contact'
 import { Go } from './Go'
-import { Quote } from './Quote'
+import { Device, Led } from './home/Led'
+import { Mark } from './home/Mark'
+import { Rise } from './home/Rise'
+import { Statement } from './home/Statement'
+import { Steps } from './home/Steps'
+import { Tunnel } from './home/Tunnel'
+import { Wave } from './home/Wave'
+import { Plate } from './Plate'
 import { Scenes } from './Stage'
 
-const CLIENTS: [file: string, width: number][] = [['saya', 33], ['lance', 63], ['sharif', 24], ['mci', 36], ['ara', 20], ['farda', 55], ['penny', 103]]
-const formId = (p: Project) => `project-${p.slug}`
+const ALL: MarkName[] = ['hq', 'design', 'frontend', 'backend', 'seo', 'marketing', 'motion', 'data', 'security', 'ideas', 'pm']
+/** file, width, where it stands across the column in percent, and how fast it drifts */
+const CLIENTS: [file: string, width: number, x: number, by: number][] = [
+  ['saya', 60, 8, 0.05], ['lance', 116, 62, -0.12], ['sharif', 64, 30, 0.1], ['mci', 74, 74, -0.04], ['ara', 40, 12, -0.14], ['farda', 104, 52, 0.08], ['penny', 170, 18, -0.06],
+]
 
 export function Home({ lang, projects }: { lang: Lang; projects: Project[] }) {
-  const t = copy[lang]
-  const forms: ScreenForm[] = projects.map((p) => ({ id: formId(p), shape: p.shape, screens: screensOf(p.screens).map((s) => dotsUrl(s)) })).filter((f) => f.screens.length)
-  const quoted = projects.find((p) => p.quote?.home && p.quote.text)
+  const t = home[lang]
+  const c = copy[lang]
+  const quote = projects.find((p) => p.quote?.home && p.quote.text)?.quote
   return (
-    <main id="main" {...formsOf(forms)}>
-      <section id="top" className="hero" data-hero data-disc="top" {...cues([{ form: 'rim', pose: 'rim', hold: [0, 0.58] }], 'cross')}>
-        <div className="hc">
-          <h1>
-            {t.hero.lines.map((l) => (
-              <span className="ln" key={l}>
-                <span>{l} </span>
-              </span>
-            ))}
-            <span className="px dots">{t.hero.last}</span>
-          </h1>
-          <p className="sub">{t.hero.sub}</p>
-          <p className="cta">
-            <a className="pill" href="#contact">
-              {t.book}
-            </a>
-            <a className="txt" href="#work">
-              {t.hero.work}
-            </a>
-          </p>
+    <main id="main" className="hm" data-flat>
+      <section id="top" className="top" data-led data-mark="hq">
+        <div className="beam" aria-hidden="true">
+          <i />
+          <i />
+          <i />
         </div>
-        <div className="logos" role="img" aria-label={t.clients}>
-          <div>
-            {[...CLIENTS, ...CLIENTS, ...CLIENTS, ...CLIENTS].map(([file, w], i) => (
-              <i key={i} style={{ width: w * 1.15, height: 28, backgroundImage: `url(/clients/${file}.svg)` }} />
-            ))}
-          </div>
+        <div className="lamp">
+          <Led marks={ALL} n={26} delay={0.7} names={t.names} />
         </div>
-      </section>
-
-      <Line lang={lang} />
-
-      <section
-        id="services"
-        className="track shade"
-        style={{ '--n': 4.2 } as React.CSSProperties}
-        {...cues([
-          { form: 'planes', pose: 'design', hold: [0.05, 0.27] },
-          { form: 'queue', pose: 'development', hold: [0.4, 0.6] },
-          { form: 'beacon', pose: 'marketing', hold: [0.73, 1] },
-        ])}
-      >
-        <div className="pin">
-          {t.services.map((s, i) => (
-            <div className="cap side" key={s.title} data-step={`${i / 3},${i === 2 ? 1.01 : (i + 1) / 3}`}>
-              <h2>{s.title}</h2>
-              <p className="q">{s.question}</p>
-              {s.list && (
-                <ul>
-                  {s.list.map((x) => (
-                    <li key={x}>{x}</li>
-                  ))}
-                </ul>
-              )}
-              {s.fact && <p className="fact">{s.fact}</p>}
-            </div>
+        <h1>
+          {t.hero.lines.map((l) => (
+            <span key={l}>{l} </span>
           ))}
-        </div>
+          <b>{t.hero.gold}</b>
+        </h1>
+        <p className="lede">{t.hero.sub}</p>
       </section>
 
-      <section id="work" className="intro" {...cues([{ form: 'halo', pose: 'halo', hold: [0.36, 0.62] }], 'cross')}>
+      <Statement lines={t.statement} />
+      <Wave to="light" />
+
+      <section id="services" className="light offers" data-mark="design">
+        <h2>{t.services.title}</h2>
+        <p className="lede">{t.services.sub}</p>
+        <ul>
+          {t.services.rows.map((r) => (
+            <li key={r.mark}>
+              <a href="#contact">
+                <span className="tile">
+                  <Mark name={r.mark} />
+                </span>
+                <div>
+                  <h3>{r.title}</h3>
+                  <p className="askq">{r.ask}</p>
+                  <p>{r.text}</p>
+                </div>
+                <Arrow />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Wave to="dark" />
+      <section id="work" className="work" data-mark="motion">
         <h2>
-          {t.work.title} <em className="px dots">{t.work.last}</em>
+          {t.work.title} <span>{t.work.soft}</span>
         </h2>
+        {projects.map((p) => {
+          const shots = screensOf(p.screens)
+          const inside = (
+            <>
+              <div className="panel">
+                {shots.slice(0, 2).map((s, i) => (
+                  <Rise key={s.id} by={i ? -0.09 : 0.03} className={`shot${(s.height ?? 0) > (s.width ?? 1) ? ' tall' : ''}`}>
+                    <Plate src={dotsUrl(s)} label={s.title ?? p.name} tall={(s.height ?? 0) > (s.width ?? 1)} />
+                  </Rise>
+                ))}
+              </div>
+              <h3>{p.name}</h3>
+              <p className="kindof">{p.kind}</p>
+              {p.study?.on && (
+                <span className="more">
+                  {c.work.open(p.name)} <Arrow />
+                </span>
+              )}
+            </>
+          )
+          return (
+            <article key={p.id} id={p.slug}>
+              {p.study?.on ? (
+                <Go className="card" href={`/${lang}/work/${p.slug}`}>
+                  {inside}
+                </Go>
+              ) : (
+                <div className="card">{inside}</div>
+              )}
+              <p className="note">{p.line}</p>
+            </article>
+          )
+        })}
       </section>
 
-      {projects.map((p) => (
-        <Job key={p.id} lang={lang} project={p} />
-      ))}
+      <Wave to="light" />
+      <Steps t={t} />
+      <Wave to="dark" />
 
-      {quoted?.quote?.text && <Quote lang={lang} text={quoted.quote.text} by={quoted.quote.by} />}
-
-      <section
-        id="process"
-        className="track"
-        style={{ '--n': 5 } as React.CSSProperties}
-        {...cues([
-          { form: 'notes', pose: 'notes', hold: [-0.02, 0.18] },
-          { form: 'wire', pose: 'wire', hold: [0.31, 0.44] },
-          { form: 'phone', pose: 'finished', hold: [0.56, 0.69] },
-          { form: 'phones', pose: 'phones', hold: [0.81, 1.03] },
-        ])}
-      >
-        <div className="pin">
-          <h2 className="head">
-            {t.process.before} <em className="px">{t.process.last}</em> {t.process.after}
+      <section className="crew" data-mark="hq">
+        <Device marks={ALL} names={t.names} label n={26} />
+        <div>
+          <h2>
+            {t.team.title} <span>{t.team.soft}</span>
           </h2>
-          {t.process.steps.map((s, i) => (
-            <div className="cap foot" key={s.title} data-step={`${i / 4},${i === 3 ? 1.01 : (i + 1) / 4}`}>
-              <h3>
-                <b>{digits(lang, i + 1)}</b>
-                <span>{s.title}</span>
-              </h3>
-              <p>{s.text}</p>
-            </div>
-          ))}
-          <Ticks n={4} />
+          <p>{t.team.text}</p>
         </div>
       </section>
 
-      <Contact lang={lang} />
+      <section className="clients" data-mark="marketing">
+        <h2>{t.clients}</h2>
+        <ul>
+          {CLIENTS.map(([file, w, x, by], i) => (
+            <li key={file} style={{ '--x': `${x}%` } as React.CSSProperties}>
+              <Rise by={by}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/clients/${file}.svg`} width={w} height={60} style={{ width: w }} alt={c.clients.replace(/^[^:]*:\s*/, '').split(/[,،]\s*/)[i] ?? ''} />
+              </Rise>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="rules" data-mark="security">
+        <h2>
+          {t.rules.title} <span>{t.rules.soft}</span>
+        </h2>
+        <ul>
+          {t.rules.items.map((r) => (
+            <li key={r.mark}>
+              <Device marks={[r.mark]} names={t.names} n={20} />
+              <h3>{r.title}</h3>
+              <p>{r.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {quote?.text && (
+        <>
+          <Wave to="light" />
+          <section className="light words" data-mark="data">
+            <blockquote>
+              <p>{lang === 'fa' ? `«${quote.text}»` : `“${quote.text}”`}</p>
+              {quote.by && <footer>{quote.by}</footer>}
+            </blockquote>
+          </section>
+          <Wave to="dark" />
+        </>
+      )}
+
+      <Tunnel a={t.tunnel.a} b={t.tunnel.b} />
+
+      <section id="contact" className="top finish" data-led data-mark="hq">
+        <div className="beam" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        <div className="lamp">
+          <Led marks={['hq']} n={26} />
+        </div>
+        <h2>
+          {c.contact.before} {c.contact.last} {c.contact.after}
+        </h2>
+        <p className="reachus">
+          <a className="gold" href={`mailto:${EMAIL}`}>
+            {c.book}
+          </a>
+        </p>
+        <p className="reachus">
+          <a dir="ltr" href={`mailto:${EMAIL}`}>
+            {EMAIL}
+          </a>
+          <a dir="ltr" href={PHONE.href}>
+            {digits(lang, PHONE.text)}
+          </a>
+        </p>
+      </section>
       <Scenes />
     </main>
   )
@@ -131,80 +208,10 @@ export function Ticks({ n }: { n: number }) {
   )
 }
 
-/** The signature moment: a tangle, five decisions, then the system on the finished car. */
-function Line({ lang }: { lang: Lang }) {
-  const t = copy[lang].line
-  const scenes: SceneCue[] = [
-    { form: 'tangle', pose: 'tangle', hold: [0.03, 0.2] },
-    { form: 'loosened', pose: 'loosened', hold: [0.32, 0.46] },
-    { form: 'car', pose: 'car', hold: [0.58, 1.02] },
-  ]
+function Arrow() {
   return (
-    <section id="line" className="track" style={{ '--n': 3.9 } as React.CSSProperties} {...cues(scenes)}>
-      <div className="pin">
-        <div className="cap low" data-step="0,.27">
-          <h2>{t.tangle}</h2>
-        </div>
-        <div className="cap low" data-step=".27,.52">
-          <h2>{t.find}</h2>
-          <p>{t.findSub}</p>
-        </div>
-        <div className="cap high" data-step=".52,1.01">
-          <h2>
-            {t.draw} <em className="px">{t.build}</em>
-          </h2>
-        </div>
-        <div className="lead-line" data-lead aria-hidden="true">
-          <svg>
-            <path />
-            <path />
-          </svg>
-          <div className="hit" data-hit>
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-        </div>
-        <ol className="nodes" data-nodes>
-          {t.nodes.map((n) => (
-            <li key={n.title}>
-              <i />
-              <b>{n.title}</b>
-              <span>{n.text}</span>
-            </li>
-          ))}
-        </ol>
-        <div className="corners" data-corners aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Job({ lang, project: p }: { lang: Lang; project: Project }) {
-  return (
-    <section className="job track" id={p.slug} style={{ '--n': 1.9 } as React.CSSProperties} {...cues([{ form: formId(p), pose: p.shape, hold: [0.02, 0.97] }])}>
-      <div className="pin">
-        <div className="plinth">
-          <div className="about">
-            <p className="kind">{p.kind}</p>
-            <p>{p.line}</p>
-            {p.study?.on && (
-              <Go className="txt" href={`/${lang}/work/${p.slug}`}>
-                {copy[lang].work.open(p.name)}
-              </Go>
-            )}
-          </div>
-          <h3 className="nm" style={{ '--len': [...p.name].length } as React.CSSProperties}>
-            {p.name}
-          </h3>
-        </div>
-      </div>
-    </section>
+    <svg className="arrow" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 12h15M13 6l6 6-6 6" />
+    </svg>
   )
 }

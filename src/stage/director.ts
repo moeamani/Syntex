@@ -452,7 +452,8 @@ export class Director {
 
   private paint(y: number) {
     const { engine: e, scenes, vw, vh, tall, calm, pointer } = this
-    if (!e || e.lost) return
+    // The home page draws its own scenes and covers the stage.
+    if (!e || e.lost || this.main?.hasAttribute('data-flat')) return
     let from: Shot
     let to: Shot
     let m = 0

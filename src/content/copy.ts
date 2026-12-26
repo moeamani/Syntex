@@ -33,8 +33,8 @@ export type Copy = {
 export const copy: Record<Lang, Copy> = {
   en: {
     meta: {
-      title: 'Syntex | From rough idea to a platform that works',
-      description: 'Syntex designs, builds and markets digital platforms for organizations, universities and businesses.',
+      title: 'Syntex | Digital products with AI built in',
+      description: 'Syntex designs, builds and markets digital products with AI features for organizations, universities and businesses.',
     },
     skip: 'Skip to content',
     menu: 'Menu',
@@ -86,8 +86,8 @@ export const copy: Record<Lang, Copy> = {
   },
   fa: {
     meta: {
-      title: 'سینتکس | از ایدهٔ خام تا پلتفرمی که کار می‌کند',
-      description: 'سینتکس پلتفرم‌های دیجیتال سازمان‌ها، دانشگاه‌ها و کسب‌وکارها را طراحی می‌کند، می‌سازد و به مخاطبشان می‌رساند.',
+      title: 'سینتکس | محصول دیجیتال با هوش مصنوعی',
+      description: 'سینتکس برای سازمان‌ها، دانشگاه‌ها و کسب‌وکارها محصول دیجیتال با قابلیت هوش مصنوعی طراحی می‌کند، می‌سازد و به مخاطبشان می‌رساند.',
     },
     skip: 'رفتن به محتوا',
     menu: 'منو',

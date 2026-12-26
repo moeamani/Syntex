@@ -2,54 +2,77 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { copy, type Lang } from '@/content/copy'
+import { home } from '@/content/home'
+import type { MarkName } from '@/content/marks'
 import { getDirector } from '@/stage/director'
 import { Go } from './Go'
+import { Mark } from './home/Mark'
 
+/** The logo and language on top, and a dock at the bottom whose logo follows the section on screen. */
 export function Bar({ lang }: { lang: Lang }) {
   const t = copy[lang]
   const path = usePathname()
   const [open, setOpen] = useState(false)
-  const [up, setUp] = useState(false)
-  const plus = useRef<HTMLButtonElement>(null)
-  const header = useRef<HTMLElement>(null)
+  const [small, setSmall] = useState(false)
+  const [mark, setMark] = useState<MarkName>('hq')
+  const [light, setLight] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const dock = useRef<HTMLDivElement>(null)
   const other: Lang = lang === 'fa' ? 'en' : 'fa'
 
   useEffect(() => {
     let last = scrollY
-    const onScroll = () => {
+    let id = 0
+    let rest: ReturnType<typeof setTimeout>
+    const look = () => {
+      id = 0
       const y = scrollY
-      if (Math.abs(y - last) < 6) return
-      setUp(y > last && y > innerHeight * 0.5)
-      if (y > last) setOpen(false)
-      last = y
+      if (Math.abs(y - last) > 6) {
+        setSmall(y > innerHeight * 0.3 && y > last)
+        if (y > last) setOpen(false)
+        last = y
+      }
+      const at = (h: number) => [...document.querySelectorAll<HTMLElement>('main > section')].find((s) => { const b = s.getBoundingClientRect(); return b.top <= h && b.bottom > h })
+      const now = at(innerHeight * 0.5)?.dataset.mark
+      if (now) setMark(now as MarkName)
+      setLight(!!at(30)?.classList.contains('light'))
+    }
+    const ask = () => {
+      if (!id) id = requestAnimationFrame(look)
+      // Once more after the page has settled, when pinned sections have updated themselves.
+      clearTimeout(rest)
+      rest = setTimeout(look, 140)
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       setOpen((v) => {
-        if (v) plus.current?.focus()
+        if (v) button.current?.focus()
         return false
       })
     }
-    const onDown = (e: PointerEvent) => !header.current?.contains(e.target as Node) && setOpen(false)
-    addEventListener('scroll', onScroll, { passive: true })
+    const onDown = (e: PointerEvent) => !dock.current?.contains(e.target as Node) && setOpen(false)
+    setMark('hq')
+    look()
+    addEventListener('scroll', ask, { passive: true })
     addEventListener('keydown', onKey)
     addEventListener('pointerdown', onDown)
     return () => {
-      removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(id)
+      clearTimeout(rest)
+      removeEventListener('scroll', ask)
       removeEventListener('keydown', onKey)
       removeEventListener('pointerdown', onDown)
     }
-  }, [])
+  }, [path])
 
   const links = [
     { href: `/${lang}#services`, text: t.nav.services },
     { href: `/${lang}#work`, text: t.nav.work },
     { href: `/${lang}#process`, text: t.nav.process },
-    { href: '#contact', text: t.book },
   ]
   return (
-    <header id="bar" ref={header} className={up && !open ? 'up' : ''}>
-      <div className="dock">
+    <header>
+      <div className={`strip${light ? ' onlight' : ''}`}>
         <Go className="logo" href={`/${lang}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" width={78} height={35} alt="Syntex" />
@@ -58,18 +81,23 @@ export function Bar({ lang }: { lang: Lang }) {
         <a className="lang" href={path.replace(/^\/(fa|en)/, `/${other}`)} lang={other} hrefLang={other} onClick={() => getDirector()?.rememberPlace(other)}>
           {t.other}
         </a>
-        <button ref={plus} className="plus" type="button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
-          <i />
+      </div>
+      <div ref={dock} className={`dock${small && !open ? ' small' : ''}${open ? ' open' : ''}`}>
+        <button ref={button} type="button" aria-expanded={open || !small} aria-controls="menu" onClick={() => (small ? (setSmall(false), setOpen(true)) : setOpen(!open))}>
+          <Mark key={mark} name={mark} />
           <span className="sr-only">{t.menu}</span>
         </button>
+        <nav id="menu" aria-label={t.menu}>
+          {links.map((l) => (
+            <Go key={l.href} href={l.href} onClick={() => setOpen(false)}>
+              {l.text}
+            </Go>
+          ))}
+        </nav>
+        <a className="gold" href="#contact">
+          {home[lang].talk}
+        </a>
       </div>
-      <nav id="menu" hidden={!open} aria-label={t.menu}>
-        {links.map((l) => (
-          <Go key={l.href} href={l.href} onClick={() => setOpen(false)}>
-            {l.text}
-          </Go>
-        ))}
-      </nav>
     </header>
   )
 }
