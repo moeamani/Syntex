@@ -19,8 +19,13 @@ const { ADMIN_EMAIL: email, ADMIN_PASSWORD: password } = process.env
 if (email && password) {
   const { totalDocs } = await payload.count({ collection: 'users', where: { email: { equals: email.trim().toLowerCase() } } })
   if (!totalDocs) {
-    await payload.create({ collection: 'users', data: { email: email.trim(), password } })
-    payload.logger.info('Made the first CMS account.')
+    // A mistyped address keeps the CMS closed, but it must not stop the site from going online.
+    try {
+      await payload.create({ collection: 'users', data: { email: email.trim(), password } })
+      payload.logger.info('Made the first CMS account.')
+    } catch (error) {
+      payload.logger.warn(`The first CMS account was not made. Check ADMIN_EMAIL and ADMIN_PASSWORD, then build again. (${error instanceof Error ? error.message : 'unknown error'})`)
+    }
   }
 } else if (!(await payload.count({ collection: 'users' })).totalDocs) payload.logger.warn('Nobody can sign in to the CMS yet. Set ADMIN_EMAIL and ADMIN_PASSWORD, then build again.')
 
