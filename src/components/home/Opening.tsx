@@ -1,7 +1,8 @@
 'use client'
-import { type ReactNode, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import type { MarkName } from '@/content/marks'
 import { getDirector } from '@/stage/director'
+import { Playhead, type Stop, stopAt } from '@/stage/play'
 import { coreOf, middle, ringAt } from '@/stage/ring'
 import { cues } from '@/stage/scenes'
 import { clamp, pace, smooth, useFrame, usePointer } from './draw'
@@ -38,7 +39,7 @@ void main(){
   col+=(n2(gl_FragCoord.xy)-.5)*.008*A; o=vec4(col,A);
 }`
 
-/** The logos in the order they form: how far the whole logo turns on its way there (degrees), and how long that and its stay take, in screens. */
+/** The logos in the order they form: how far the whole logo turns on its way there (degrees), and how long that and its stay take in the story. */
 const PLAN: { mark: MarkName; turn: number; take: number; stay: number }[] = [
   { mark: 'design', turn: 90, take: 0, stay: 0.7 },
   { mark: 'frontend', turn: 45, take: 0.42, stay: 0.4 },
@@ -48,13 +49,58 @@ const PLAN: { mark: MarkName; turn: number; take: number; stay: number }[] = [
 ]
 /** The first and last logo each sentence stays for. */
 const SAID = [[0, 0], [1, 3], [4, 4]]
-/** Screens scrolled when the first logo is whole, and when every next one is. */
+/** The moment the first logo is whole, and when every next one is. */
 const START = 1.2
 const AT = PLAN.map((_, i) => PLAN.slice(0, i).reduce((sum, p, j) => sum + p.stay + PLAN[j + 1].take, START))
 const until = (i: number) => AT[i] + PLAN[i].stay
 /** After the last logo the outlines open into the next section. */
 const LIGHT = until(PLAN.length - 1) + 0.06
 const LENGTH = LIGHT + 0.9
+const OPEN = LENGTH - 0.04
+
+/**
+ * What the scroll starts. A short scroll begins a sentence, and the logos of that sentence turn by themselves.
+ * The middle one has three logos in a row, so its story runs for a few seconds while the page stands still.
+ */
+const STOPS: Stop[] = [
+  { from: 0, a: 0, b: 0, rate: 1.1 },
+  { from: 0.05, a: AT[0] + 0.12, b: AT[0] + 0.4, rate: 0.95 },
+  { from: 0.7, a: AT[3] + 0.12, b: AT[3] + 0.28, rate: 0.72 },
+  { from: 1.4, a: AT[4] + 0.18, b: AT[4] + 0.5, rate: 0.8 },
+  { from: 1.95, a: OPEN, b: OPEN, rate: 1.25 },
+]
+/** Screens of scrolling for all of it. By then the light has to be all open. The next section waits below the light from its first moment on. */
+const SCROLL = 2.35
+const HOME = 0.4
+const HANDOVER = STOPS[STOPS.length - 1].from
+
+/** The scroll in screens. Phones measure a screen in more than one way, so the section itself is the ruler. */
+const screensAt = (el: HTMLElement, y: number) => (y / Math.max(1, el.offsetHeight)) * (SCROLL + 1)
+
+/** The opening's own clock: takes the scroll in screens, gives back the place in the story. */
+function teller(calm: () => boolean) {
+  const play = new Playhead()
+  let last = 0
+  let up = false
+  return (screens: number, dt: number) => {
+    if (Math.abs(screens - last) > 0.0005) up = screens < last
+    // On the way up the first screen comes back a little before the very top.
+    const { i, goal } = stopAt(STOPS, up && screens < HOME ? 0 : screens, SCROLL)
+    const speed = (screens - last) / Math.max(dt, 0.001)
+    last = screens
+    if (calm() || screens >= SCROLL || play.at === null) {
+      play.jump(goal)
+      return goal
+    }
+    const at = play.at
+    if (goal <= at) return play.go(goal, STOPS[i].rate * 1.7, dt)
+    // The moment the story is on its way to. A visitor who is further ahead makes it hurry, never jump.
+    const to = Math.min(i, STOPS.findIndex((s) => s.a > at + 0.001) >>> 0)
+    let rate = STOPS[to].rate * (1 + (i - to) * 1.5)
+    if (i === STOPS.length - 1 && speed > 0) rate = Math.max(rate, ((OPEN - at) * speed * 1.4) / Math.max(0.02, SCROLL - screens))
+    return play.go(goal, rate, dt)
+  }
+}
 const rad = (degrees: number) => (degrees * Math.PI) / 180
 
 type Pt = [number, number]
@@ -150,6 +196,16 @@ export function Opening({ lines, children }: { lines: string[]; children: ReactN
   const art = useRef<ReturnType<typeof start> | undefined>(undefined)
   const pointer = usePointer()
   const data = useRef({ v: new Float32Array(32), c: new Float32Array(6), hull: new Float32Array(24) })
+  useEffect(() => {
+    const director = getDirector()
+    const el = ref.current
+    if (!director || !el) return
+    const tell = teller(() => director.calm)
+    director.story = (y, dt) => tell(screensAt(el, y), dt)
+    return () => {
+      director.story = null
+    }
+  }, [])
   useFrame(ref, (el, t, calm) => {
     const cv = canvas.current
     if (!cv) return
@@ -164,8 +220,9 @@ export function Opening({ lines, children }: { lines: string[]; children: ReactN
     const mem = data.current
     const w = cv.clientWidth
     const h = cv.clientHeight
-    const y = getDirector()?.at ?? scrollY
-    const v = y / h
+    // Without motion there is no clock to wait for.
+    const v = calm ? stopAt(STOPS, screensAt(el, scrollY), SCROLL).goal : (getDirector()?.scene ?? 0)
+    const y = v * h
     const m = pointer(cv, calm)
     const ring = ringAt(y, w, h, calm)
     const core = coreOf(w, h)
@@ -178,7 +235,7 @@ export function Opening({ lines, children }: { lines: string[]; children: ReactN
     const fill = clamp((v - LIGHT) / (LENGTH - 0.04 - LIGHT))
     const formed = smooth(0.8, 1.2, v)
     el.dataset.mark = v < 0.95 ? 'hq' : PLAN[k > 0.5 ? i + 1 : i].mark
-    el.dataset.lit = fill > 0.62 ? '1' : '0'
+    el.dataset.open = fill > 0.92 ? '1' : '0'
     el.dataset.past = v > 0.6 ? '1' : '0'
 
     // The sentences come into focus below the logo.
@@ -260,7 +317,7 @@ export function Opening({ lines, children }: { lines: string[]; children: ReactN
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   })
   return (
-    <section id="top" className="opening" ref={ref} data-hero data-disc="top" data-mark="hq" data-past="0" style={{ height: `${(LENGTH + 1) * 100}svh` }} {...cues([{ form: 'rim', pose: 'rim', hold: [0, 0.58] }], 'cross')}>
+    <section id="top" className="opening" ref={ref} data-hero data-disc="top" data-mark="hq" data-past="0" data-open="0" style={{ height: `${(SCROLL + 1) * 100}svh`, marginBottom: `${(HANDOVER - SCROLL - 1) * 100}svh` }} {...cues([{ form: 'rim', pose: 'rim', hold: [0, 0.58] }], 'cross')}>
       <div className="hold">
         <canvas ref={canvas} aria-hidden="true" />
         <div className="hero">{children}</div>

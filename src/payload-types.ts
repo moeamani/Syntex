@@ -532,8 +532,6 @@ export interface Site {
       question?: string | null;
       answer?: string | null;
     };
-    pause?: string | null;
-    play?: string | null;
   };
   demo?: {
     to?: string | null;
@@ -695,8 +693,6 @@ export interface SiteSelect<T extends boolean = true> {
               question?: T;
               answer?: T;
             };
-        pause?: T;
-        play?: T;
       };
   demo?:
     | T

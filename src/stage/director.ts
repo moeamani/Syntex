@@ -77,6 +77,13 @@ export class Director {
   get at() {
     return this.y
   }
+  /** The opening plays by its own clock. It turns the scroll (in pixels) into its place in the story (in screens). */
+  story: ((y: number, dt: number) => number) | null = null
+  /** Where that story is now, in the pixels it would take if it followed the scroll one to one. */
+  private told = 0
+  get scene() {
+    return this.told / Math.max(1, this.vh)
+  }
   private born = performance.now()
   private last = 0
   private slow = 0
@@ -370,7 +377,7 @@ export class Director {
 
   private place(target: Element) {
     if (target.matches('[data-disc="end"]')) return document.documentElement.scrollHeight - innerHeight
-    return this.top(target) + (target.classList.contains('track') ? this.vh * 0.12 : target.classList.contains('flight') ? this.vh * 0.45 : 0)
+    return this.top(target) + (target.classList.contains('track') ? this.vh * 0.12 : target.matches('.flight, .steps') ? this.vh * 0.04 : 0)
   }
 
   scrollTo(target: Element | number) {
@@ -416,8 +423,9 @@ export class Director {
     if (Math.abs(y - this.y) < 0.4) this.y = y
     if (document.hidden || (this.calm && !this.dirty && before === this.y)) return
     this.dirty = false
+    this.told = this.story ? this.story(this.y, dt) * this.vh : this.y
     this.page(this.y)
-    this.paint(this.y)
+    this.paint(this.told)
     // On slower machines the resolution drops, never the picture.
     if (!this.calm) {
       this.slow = this.slow * 0.94 + dt * 0.06
@@ -430,7 +438,7 @@ export class Director {
   }
 
   private page(y: number) {
-    this.hero?.style.setProperty('--hs', clamp(y / this.vh).toFixed(3))
+    this.hero?.style.setProperty('--hs', clamp(this.told / this.vh).toFixed(3))
     for (const c of this.captions) c.el.classList.toggle('on', y >= c.a && y < c.b)
     const q = (y - this.ticksAt.T) / this.ticksAt.L
     this.ticks.forEach((i, n) => i.style.setProperty('--w', clamp(q * this.ticks.length - n).toFixed(3)))

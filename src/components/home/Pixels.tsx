@@ -2,7 +2,8 @@
 import { useRef } from 'react'
 import { type MarkName, MARKS } from '@/content/marks'
 import { PIXELS } from '@/content/pixel'
-import { clamp, drawMark, fit, lamps, smooth, useFrame } from './draw'
+import { Playhead } from '@/stage/play'
+import { clamp, fit, lamps, smooth, useFrame, usePointer } from './draw'
 
 const rand = (i: number, k: number) => {
   const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453
@@ -21,79 +22,125 @@ const hue = ([r, g, b]: number[]) => {
   if (d < 30) return 9
   return ((m === r ? (g - b) / d + 6 : m === g ? (b - r) / d + 2 : (r - g) / d + 4) % 6) + (m === r && b > g ? -6 : 0)
 }
-type Flyer = { x: number; y: number; to: number[]; from: number[]; mark: number; u: number; v: number; a: number; b: number }
+/** The drawing in Figma is 1000 wide with squares of 10. Here two by two make one block, with a line between the blocks. */
+const BLOCK = 20
+const LEFT = 300
+const TOP = 170
+/** The logo is 20 blocks wide, and gold down to row 16. */
+const WIDE = 20
+const GREY_FROM = 16
+type Goal = { x: number; y: number; right: number; low: number; to: number[]; h: number }
+/** The blocks that the drawing fills at least half, each in four quarters. */
+function blocks() {
+  const found = new Map<string, string[]>()
+  for (const [x, y, c] of PIXELS) {
+    const key = `${Math.floor((x - LEFT) / BLOCK)},${Math.floor((y - TOP) / BLOCK)}`
+    found.set(key, [...(found.get(key) ?? []), c])
+  }
+  return [...found].flatMap(([key, colors]): Goal[] => {
+    if (colors.length < 2) return []
+    const [x, y] = key.split(',').map(Number)
+    return [0, 1, 2, 3].map((q) => ({ x, y, right: q & 1, low: q >> 1, to: y < GREY_FROM ? GOLD : GREY, h: hue(rgb(colors[q % colors.length])) }))
+  })
+}
+type Flyer = Goal & { from: number[]; mark: number; u: number; v: number; a: number; b: number }
 let flyers: Flyer[] | null = null
-/** Every square of the pixel logo gets a home in one of the other logos. The colours of the drawing in Figma decide which, so neighbours travel together. */
+/** Every quarter of a block gets a home in one of the other logos. The colours of the drawing in Figma decide which, so neighbours travel together. */
 function plan() {
   if (flyers) return flyers
   const cells = AROUND.flatMap((name, mark) =>
     lamps(name, N).flatMap((c, i) => (c ? [{ mark, u: (i % N) - N / 2, v: Math.floor(i / N) - N / 2, from: rgb(c), h: 0 }] : [])),
   ).map((c) => ({ ...c, h: hue(c.from) }))
   cells.sort((a, b) => a.h - b.h)
-  const goal = PIXELS.map(([x, y, c]) => ({ x, y, to: y < 495 ? GOLD : GREY, h: hue(rgb(c)) })).sort((a, b) => a.h - b.h)
-  flyers = goal.map((g, i) => ({ ...g, ...cells[Math.floor((i / goal.length) * cells.length)], x: g.x, y: g.y, to: g.to, a: rand(i, 4), b: rand(i, 5) }))
+  const goals = blocks().sort((a, b) => a.h - b.h)
+  flyers = goals.map((g, i) => ({ ...cells[Math.floor((i / goals.length) * cells.length)], ...g, a: rand(i, 4), b: rand(i, 5) }))
   return flyers
 }
 
-/** Seconds: the words stay, then the logos come apart and the new one stands. */
-const WAIT = 1.7
-const FLY = 4
+/** The story from 0 to 1: the words stay until here, then the squares fly. And how much of it passes in a second. */
+const WORDS = 0.2
+const RATE = { arrive: 0.95, words: 0.15, fly: 0.24 }
 
-/** All the logos on screen come apart and become one. It plays by itself once it fills the screen, and scrolling on only hurries it. */
+/** All the logos on screen come apart and build the Syntex logo out of their squares. Reaching the section starts it, the rest takes its own time. */
 export function Gather({ a, b }: { a: string; b: [string, string] }) {
   const ref = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const soft = useRef<number | null>(null)
-  const since = useRef<number | null>(null)
+  const play = useRef<Playhead>(null)
+  const before = useRef(0)
+  const pointer = usePointer()
   useFrame(ref, (el, t, calm) => {
     if (!canvas.current) return
     const { ctx, w, h } = fit(canvas.current)
+    if (!play.current) {
+      play.current = new Playhead()
+      play.current.jump(-1)
+    }
     const box = el.getBoundingClientRect()
     const H = innerHeight
+    const dt = Math.min(0.05, Math.max(0, t - before.current))
+    before.current = t
     // How far the page is, up to the moment the gold circle starts to rise.
     const page = -box.top / Math.max(1, box.height - H * 1.45)
-    if (box.top > H * 0.9) since.current = null
-    else if (box.top < H * 0.12) since.current ??= t
-    const own = since.current === null ? 0 : t - since.current
-    const played = own < WAIT ? (own / WAIT) * 0.18 : 0.18 + clamp((own - WAIT) / FLY) * 0.82
-    const want = calm ? 1 : box.top > 0 ? Math.max(-0.36 * (box.top / H), since.current === null ? -1 : played) : Math.max(played, page)
-    soft.current = calm || soft.current === null ? want : soft.current + (want - soft.current) * 0.12
-    const p = soft.current
+    const now = play.current.at ?? -1
+    if (calm) play.current.jump(1)
+    else if (box.top > H * 0.95) play.current.jump(-1)
+    else if (box.top < H * 0.45) {
+      const rate = now < 0 ? RATE.arrive : now < WORDS ? RATE.words : RATE.fly
+      // A visitor who scrolls on makes it hurry.
+      play.current.go(1, rate * (1 + 2.5 * clamp((page - now) * 2.5)), dt)
+    }
+    const p = play.current.at ?? -1
     el.style.setProperty('--a', String((1 - smooth(0.2, 0.34, p)) * smooth(-0.35, -0.05, p)))
     el.style.setProperty('--b', String(smooth(0.68, 0.84, p) * (1 - smooth(1, 1.2, page))))
     el.dataset.at = p > 0.7 ? '1' : '0'
+    const m = pointer(canvas.current, calm)
     const tall = w / h < 0.9
-    const s = (h * (tall ? 0.4 : 0.5)) / 620
     const cy = h * (tall ? 0.36 : 0.37)
+    // Blocks in whole screen pixels: every line between them is equally wide, the edges are sharp and the gold stays pure.
+    const grid = Math.min(2, devicePixelRatio || 1)
+    const snap = (v: number) => Math.round(v * grid) / grid
+    const pitch = snap((h * (tall ? 0.4 : 0.5)) / 31)
+    const block = pitch - Math.max(1 / grid, snap(pitch * 0.085))
+    const half = snap(block / 2)
+    const left = snap(w / 2) - (WIDE / 2) * pitch
+    const top = snap(cy) - GREY_FROM * pitch
     const cell = Math.min(w * (tall ? 0.27 : 0.17), h * 0.26) / N
     const turn = calm ? 0 : t * 0.045 + p * 0.5
     const near = 1 - smooth(-0.7, 0.02, p)
-    // Once every square is home, the steps along the edges melt into the logo itself.
-    const whole = smooth(0.84, 0.98, p)
-    for (const f of whole < 1 ? plan() : []) {
+    // Once the logo stands, a light runs over its squares now and then.
+    const light = calm || p < 0.95 ? -99 : ((t * 0.42) % 2.6) * 75 - 20
+    for (const f of plan()) {
       const angle = (f.mark / AROUND.length) * 6.2832 - 1.57 + turn
       const rx = w * (tall ? 0.35 : 0.385) * (1 + near * 0.5)
       const ry = h * (tall ? 0.37 : 0.34) * (1 + near * 0.5)
       const bob = Math.sin(t * 0.8 + f.mark * 2) * 5
       const x0 = w / 2 + Math.cos(angle) * rx + f.u * cell
       const y0 = h * 0.47 + Math.sin(angle) * ry + f.v * cell + bob
-      const x1 = w / 2 + (f.x - 495) * s
-      const y1 = cy + (f.y - 495) * s
+      // This quarter in the finished block.
+      const x1 = left + f.x * pitch + (f.right ? half : 0)
+      const y1 = top + f.y * pitch + (f.low ? half : 0)
+      const w1 = f.right ? block - half : half
+      const h1 = f.low ? block - half : half
       const k = smooth(0, 1, clamp((p - 0.2 - f.a * 0.2 - (f.mark / AROUND.length) * 0.06) / 0.34))
       const arc = Math.sin(k * Math.PI)
-      const x = x0 + (x1 - x0) * k + arc * (f.b - 0.5) * w * 0.22
-      const y = y0 + (y1 - y0) * k + arc * (f.a - 0.5) * h * 0.3
-      const z = (cell * 0.8) * (1 - k) + 10.4 * s * k
-      ctx.globalAlpha = (1 - near) * (1 - whole)
+      let x = x0 + (x1 - x0) * k + arc * (f.b - 0.5) * w * 0.22
+      let y = y0 + (y1 - y0) * k + arc * (f.a - 0.5) * h * 0.3
+      const z = cell * 0.8 * (1 - k)
+      // The squares make room for the pointer.
+      const dx = x - m[0]
+      const dy = y - m[1]
+      const push = m[2] * Math.exp(-(dx * dx + dy * dy) / 5200) * 26 * (0.4 + f.b)
+      if (push > 0.05) {
+        const d = Math.hypot(dx, dy) || 1
+        x += (dx / d) * push
+        y += (dy / d) * push
+      }
+      ctx.globalAlpha = 1 - near
       // Each square keeps the colour of its department until it is almost home, then switches.
-      ctx.fillStyle = `rgb(${(k > 0.8 + f.b * 0.19 ? f.to : f.from).join(' ')})`
-      ctx.fillRect(x, y, z, z)
-    }
-    if (whole > 0) {
-      ctx.globalAlpha = whole
-      ctx.translate(w / 2 - 500 * s, cy - 500 * s)
-      ctx.scale(s, s)
-      drawMark(ctx, 'hq')
+      const c = k > 0.8 + f.b * 0.19 ? f.to : f.from
+      const glow = Math.exp(-(((f.x + f.y - light) / 4.5) ** 2)) * 60
+      ctx.fillStyle = glow > 1 ? `rgb(${c.map((v) => Math.round(Math.min(255, v + glow))).join(' ')})` : `rgb(${c.join(' ')})`
+      ctx.fillRect(x, y, z + w1 * k, z + h1 * k)
     }
   })
   return (

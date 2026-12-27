@@ -44,7 +44,7 @@ export function Home() {
           </p>
         </div>
       </Opening>
-      <Steps steps={STEPS.map((s) => ({ mark: s.mark, ...t.process[s.key] }))} demo={t.demo} pause={t.process.pause} play={t.process.play} />
+      <Steps steps={STEPS.map((s) => ({ mark: s.mark, ...t.process[s.key] }))} demo={t.demo} />
 
       <Wave />
       <Flight rows={SERVICES.map((mark) => ({ mark, ...t.services[mark] }))} title={t.services.title} />

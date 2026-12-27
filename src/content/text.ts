@@ -44,8 +44,6 @@ const en = {
     plan: { title: 'Plan', question: 'Which part should AI do?', answer: 'We map the work and mark what a person still decides.' },
     design: { title: 'Design', question: 'Why would anyone trust the answer?', answer: 'Because it shows where it came from.' },
     build: { title: 'Build', question: 'Does it work with real questions?', answer: 'You try a working version before launch.' },
-    pause: 'Pause',
-    play: 'Play',
   },
   demo: {
     to: 'To',
@@ -124,8 +122,6 @@ const fa: Text = {
     plan: { title: 'برنامه', question: 'کدام بخش را هوش مصنوعی انجام دهد؟', answer: 'مسیر کار را می‌کشیم و تصمیم‌های آدم‌ها را جدا می‌کنیم.' },
     design: { title: 'طراحی', question: 'چرا کسی باید به جواب اعتماد کند؟', answer: 'چون نشان می‌دهد از کجا آمده است.' },
     build: { title: 'ساخت', question: 'با پرسش‌های واقعی هم کار می‌کند؟', answer: 'پیش از انتشار، نسخهٔ آماده را امتحان می‌کنید.' },
-    pause: 'توقف',
-    play: 'پخش',
   },
   demo: {
     to: 'به',

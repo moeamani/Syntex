@@ -1,6 +1,7 @@
 'use client'
 import { useRef } from 'react'
 import type { MarkName } from '@/content/marks'
+import { Playhead } from '@/stage/play'
 import { clamp, smooth, useFrame, usePointer } from './draw'
 import { partsOf, type Slab, Trails } from './trail'
 
@@ -13,23 +14,36 @@ const HOLD: Partial<Record<MarkName, { at: [number, number][]; size: number }>> 
   marketing: { at: [[0, -132], [0, 26]], size: 0.94 },
 }
 
+/** Screens of scrolling for each service. */
+const EACH = 0.6
+
 type Row = { mark: MarkName; first: string; second: string; third: string; text: string }
 
-/** The services. For each one a logo flies in piece by piece, and every piece leaves light behind it. */
+/**
+ * The services. For each one a logo flies in piece by piece, and every piece leaves light behind it.
+ * A short scroll sends the next one in. The flight itself takes its own time.
+ */
 export function Flight({ rows, title }: { rows: Row[]; title: string }) {
   const ref = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const art = useRef<Trails | null>(null)
-  const soft = useRef<number | null>(null)
+  const play = useRef(new Playhead())
+  const before = useRef(0)
   const pointer = usePointer()
   useFrame(ref, (el, t, calm) => {
     if (!canvas.current) return
     art.current ??= new Trails(canvas.current)
     const box = el.getBoundingClientRect()
     const vh = innerHeight
-    const want = (-box.top / Math.max(1, box.height - vh)) * rows.length
-    soft.current = calm || soft.current === null || Math.abs(want - soft.current) > 1.2 ? want : soft.current + (want - soft.current) * 0.16
-    const p = soft.current
+    const dt = Math.min(0.05, Math.max(0, t - before.current))
+    before.current = t
+    const turn = (-box.top / box.height) * (rows.length + 1 / EACH)
+    const at = clamp(Math.floor(turn), 0, rows.length - 1)
+    // Each logo stands still between 0.38 and 0.56, and drifts a little with the scroll. The first one waits until the section is almost there.
+    const goal = box.top > vh * 0.4 ? -0.6 : at + 0.38 + 0.18 * clamp(turn - at)
+    const left = Math.abs(goal - (play.current.at ?? goal))
+    if (calm) play.current.jump(goal)
+    const p = play.current.go(goal, 0.95 * Math.max(1, left * 1.25), dt)
     const w = canvas.current.clientWidth
     const h = canvas.current.clientHeight
     const tall = w / h < 0.9
@@ -42,6 +56,8 @@ export function Flight({ rows, title }: { rows: Row[]; title: string }) {
       let x = p - i
       if (calm) x = i === now ? 0.5 : 9
       if (last && !calm) x = Math.min(x, 0.76)
+      // Standing still, it keeps breathing.
+      if (!calm) x += Math.sin(t * 0.5 + i) * 0.025 * smooth(0.28, 0.38, x) * (1 - smooth(0.56, 0.68, x))
       const line = el.querySelectorAll<HTMLElement>('.says')[i]
       line.classList.toggle('on', x > 0.06 && x < 0.8)
       line.style.setProperty('--x', String(clamp(x, 0, 1) - 0.45))
@@ -63,7 +79,7 @@ export function Flight({ rows, title }: { rows: Row[]; title: string }) {
     art.current.draw(slabs, Math.min(w, h) * (tall ? 0.13 : 0.092), t, [m[0], m[1], m[2]], tall ? 2 : 1.5)
   })
   return (
-    <section className="flight" id="services" ref={ref} data-mark={rows[0].mark} style={{ '--n': rows.length } as React.CSSProperties}>
+    <section className="flight" id="services" ref={ref} data-mark={rows[0].mark} style={{ height: `${(rows.length * EACH + 1) * 100}svh` }}>
       <h2 className="sr-only">{title}</h2>
       <div className="hold">
         <canvas ref={canvas} aria-hidden="true" />

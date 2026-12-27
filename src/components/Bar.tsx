@@ -34,7 +34,7 @@ export function Bar() {
         if (y > last) setOpen(false)
         last = y
       }
-      const now = [...document.querySelectorAll<HTMLElement>('main section[data-mark]')].find((s) => { const b = s.getBoundingClientRect(); return b.top <= innerHeight * 0.5 && b.bottom > innerHeight * 0.5 })?.dataset.mark
+      const now = [...document.querySelectorAll<HTMLElement>('main section[data-mark]')].find((s) => { const b = s.getBoundingClientRect(); return s.dataset.open !== '1' && b.top <= innerHeight * 0.5 && b.bottom > innerHeight * 0.5 })?.dataset.mark
       if (now) setMark(now as MarkName)
       const contact = document.querySelector('main #contact')
       setEnd(!!contact && contact.getBoundingClientRect().top < innerHeight * 0.45)
@@ -57,7 +57,7 @@ export function Bar() {
     look()
     // Pinned sections change their logo a moment after the scroll.
     const watch = new MutationObserver(ask)
-    watch.observe(document.querySelector('main')!, { subtree: true, attributeFilter: ['data-mark'] })
+    watch.observe(document.querySelector('main')!, { subtree: true, attributeFilter: ['data-mark', 'data-open'] })
     addEventListener('scroll', ask, { passive: true })
     addEventListener('keydown', onKey)
     addEventListener('pointerdown', onDown)

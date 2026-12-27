@@ -77,7 +77,6 @@ export const Site: GlobalConfig = {
           step('plan', 'Step 2', 'مرحلهٔ ۲'),
           step('design', 'Step 3', 'مرحلهٔ ۳'),
           step('build', 'Step 4', 'مرحلهٔ ۴'),
-          row(text('pause', 'Pause button, for screen readers', 'دکمهٔ توقف، برای صفحه‌خوان'), text('play', 'Play button, for screen readers', 'دکمهٔ پخش، برای صفحه‌خوان')),
         ]),
         tab('demo', 'Process: the small app', 'روند کار: برنامهٔ کوچک', [
           row(text('to', '"To"', '«به»'), text('team', 'Who the message goes to', 'گیرندهٔ پیام')),
