@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import type { MarkName } from '@/content/marks'
 import type { Text } from '@/content/text'
 import { getDirector } from '@/stage/director'
-import { clamp, useFrame, useHold } from './draw'
+import { clamp, useFrame } from './draw'
 import { Mark } from './Mark'
 
 type Step = { mark: MarkName; title: string; question: string; answer: string }
@@ -19,7 +19,7 @@ const visible = (el: HTMLElement | null) => (el?.previousElementSibling as HTMLE
 
 /**
  * One small AI product, from the first message to a working version. Reaching the section starts it. It plays through once, by itself,
- * and stays at the end. A press on a logo shows that step and stops the rest. Scrolling on makes the steps come sooner.
+ * and stays at the end. A press on a logo shows that step and stops the rest. Scrolling on makes the steps come sooner, and the page can leave at any time.
  */
 export function Steps({ steps, demo: d }: { steps: Step[]; demo: Text['demo'] }) {
   const ref = useRef<HTMLElement>(null)
@@ -54,7 +54,6 @@ export function Steps({ steps, demo: d }: { steps: Step[]; demo: Text['demo'] })
     if (now !== step) setStep(now)
     if (k !== typed) setTyped(k)
   })
-  useHold(ref, (el) => (clock.current.chosen !== null || clock.current.at === LAST ? Infinity : el.offsetHeight - innerHeight - 2))
   const show = (i: number) => {
     const el = ref.current!
     const director = getDirector()

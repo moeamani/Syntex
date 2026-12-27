@@ -63,10 +63,10 @@ const RATE = { arrive: 0.95, words: 0.15, fly: 0.24 }
 /** The height of the section, and how much of its end lies below the rising gold circle (`.last` in home.css), in screens. */
 const HIGH = 2.3
 const RISE = 1.45
-/** From here on the logo stands. */
-const BUILT = 0.86
+/** From here on the logo is easy to recognise, and the page may go on. */
+const BUILT = 0.7
 
-/** All the logos on screen come apart and build the Syntex logo out of their squares. Reaching the section starts it. It plays once, at its own speed, and the page only leaves once the logo stands. */
+/** All the logos on screen come apart and build the Syntex logo out of their squares. Reaching the section starts it. It plays once, at its own speed, and the page only leaves once the logo can be recognised. */
 export function Gather({ a, b }: { a: string; b: [string, string] }) {
   const ref = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -92,7 +92,7 @@ export function Gather({ a, b }: { a: string; b: [string, string] }) {
     else if (box.top < H * 0.45) {
       const rate = now < 0 ? RATE.arrive : now < WORDS ? RATE.words : RATE.fly
       // A visitor who scrolls on makes it hurry a little.
-      play.current.go(1, rate * (1 + 0.8 * clamp((page - now) * 2.5)), dt)
+      play.current.go(1, rate * (1 + 1.4 * clamp((page - now) * 2.5)), dt)
     }
     const p = play.current.at ?? -1
     el.style.setProperty('--a', String((1 - smooth(0.2, 0.34, p)) * smooth(-0.35, -0.05, p)))
