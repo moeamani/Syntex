@@ -24,9 +24,9 @@ export class Playhead {
     return this.at!
   }
 
-  jump(to: number) {
+  jump(to: number, speed = 0) {
     this.at = to
-    this.speed = 0
+    this.speed = speed
   }
 }
 

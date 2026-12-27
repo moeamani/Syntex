@@ -55,7 +55,7 @@ Visitors never receive the original screenshot, only the dots made from it (`src
 | `src/components/Talk.tsx`, `src/content/booking.ts` | The contact and booking windows |
 | `src/content/marks.ts` | The department logos, exactly as exported from Figma |
 | `src/content/pixel.ts` | The pixel logo from Figma, square by square |
-| `src/components/home` | The scenes of the home page: the opening (ring, outlines, folding logos), slabs of light, the pixels that become the logo, the gold circle that rises for the contact. A short scroll starts a scene, and the scene then plays at its own speed (`src/stage/play.ts`). The moments of the opening are listed in `STOPS` in `Opening.tsx` |
+| `src/components/home` | The scenes of the home page: the opening (ring, outlines, folding logos), slabs of light, the pixels that become the logo, the gold circle that rises for the contact. A short scroll starts a scene, and the scene then plays at its own speed (`src/stage/play.ts`). `src/stage/guide.ts` limits how fast the page can move, holds it until the scene has arrived, and carries it from one section to the next. The process and the pixel logo play once by themselves. The moments of the opening are listed in `STOPS` in `Opening.tsx` |
 | `src/content/site.ts` | `SHOW_PROJECTS` puts client projects from the CMS on the public site. Off for now |
 | `src/collections`, `src/cms` | The CMS and the screenshot to dots converter |
 | `src/stage/director.ts` | Case studies: scroll position to scene, and the journey of the dots between pages |

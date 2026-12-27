@@ -1,5 +1,7 @@
 'use client'
 import { type RefObject, useEffect, useRef } from 'react'
+import { getDirector } from '@/stage/director'
+import type { Hold } from '@/stage/guide'
 import { type MarkName, MARKS, STROKE } from '@/content/marks'
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -151,4 +153,27 @@ export function usePointer() {
     v[4] += ((inside ? (py / b.height) * 2 - 1 : 0) - v[4]) * 0.05
     return v
   }).current
+}
+
+/** Lets a scene hold the page while it plays. It answers in pixels, from the top of its section. */
+export function useHold<T extends HTMLElement>(ref: RefObject<T | null>, hold: (el: T) => [up: number, down: number]) {
+  const latest = useRef(hold)
+  useEffect(() => {
+    latest.current = hold
+  })
+  useEffect(() => {
+    const guide = getDirector()?.guide
+    if (!guide) return
+    const ask: Hold = () => {
+      const el = ref.current
+      if (!el) return [-Infinity, Infinity]
+      const top = el.getBoundingClientRect().top + scrollY
+      const [up, down] = latest.current(el)
+      return [top + up, top + down]
+    }
+    guide.holds.add(ask)
+    return () => {
+      guide.holds.delete(ask)
+    }
+  }, [ref])
 }

@@ -1,8 +1,9 @@
 'use client'
 import { useRef } from 'react'
 import type { MarkName } from '@/content/marks'
+import { getDirector } from '@/stage/director'
 import { Playhead } from '@/stage/play'
-import { clamp, smooth, useFrame, usePointer } from './draw'
+import { clamp, smooth, useFrame, useHold, usePointer } from './draw'
 import { partsOf, type Slab, Trails } from './trail'
 
 /** How far each piece stands from its place in the logo while the words are on screen: x, y, then the size of the scene. */
@@ -15,13 +16,17 @@ const HOLD: Partial<Record<MarkName, { at: [number, number][]; size: number }>> 
 }
 
 /** Screens of scrolling for each service. */
-const EACH = 0.6
+const EACH = 0.45
+/** How many logos fly by in a second. */
+const RATE = 0.68
+/** Seconds a logo stands before the scroll may send in the next one. */
+const STAND = 0.5
 
 type Row = { mark: MarkName; first: string; second: string; third: string; text: string }
 
 /**
  * The services. For each one a logo flies in piece by piece, and every piece leaves light behind it.
- * A short scroll sends the next one in. The flight itself takes its own time.
+ * A short scroll sends the next one in. The flight itself takes its own time, and the page waits until the logo has arrived.
  */
 export function Flight({ rows, title }: { rows: Row[]; title: string }) {
   const ref = useRef<HTMLElement>(null)
@@ -29,6 +34,8 @@ export function Flight({ rows, title }: { rows: Row[]; title: string }) {
   const art = useRef<Trails | null>(null)
   const play = useRef(new Playhead())
   const before = useRef(0)
+  const cuts = useRef(0)
+  const here = useRef({ row: -1, since: 0 })
   const pointer = usePointer()
   useFrame(ref, (el, t, calm) => {
     if (!canvas.current) return
@@ -41,9 +48,16 @@ export function Flight({ rows, title }: { rows: Row[]; title: string }) {
     const at = clamp(Math.floor(turn), 0, rows.length - 1)
     // Each logo stands still between 0.38 and 0.56, and drifts a little with the scroll. The first one waits until the section is almost there.
     const goal = box.top > vh * 0.4 ? -0.6 : at + 0.38 + 0.18 * clamp(turn - at)
-    const left = Math.abs(goal - (play.current.at ?? goal))
+    const cut = getDirector()?.cuts ?? 0
     if (calm) play.current.jump(goal)
-    const p = play.current.go(goal, 0.95 * Math.max(1, left * 1.25), dt)
+    // The first logo flies in, also along a link. Coming from below, the last one is already there.
+    else if (cuts.current !== cut || play.current.at === null) play.current.jump(box.top > vh * -0.3 ? -0.6 : goal)
+    cuts.current = cut
+    // Only the scrollbar can get more than one logo ahead.
+    const p = play.current.go(goal, RATE * Math.max(1, Math.abs(goal - play.current.at!) - 0.5), dt)
+    // The last logo that has arrived, and since when.
+    const row = Math.floor(p - 0.36)
+    if (row !== here.current.row) here.current = { row, since: t }
     const w = canvas.current.clientWidth
     const h = canvas.current.clientHeight
     const tall = w / h < 0.9
@@ -78,8 +92,17 @@ export function Flight({ rows, title }: { rows: Row[]; title: string }) {
     el.dataset.mark = rows[now].mark
     art.current.draw(slabs, Math.min(w, h) * (tall ? 0.13 : 0.092), t, [m[0], m[1], m[2]], tall ? 2 : 1.5)
   })
+  useHold(ref, (el) => {
+    const p = play.current.at ?? -0.6
+    const one = (el.offsetHeight * EACH) / (rows.length * EACH + 1)
+    const { row, since } = here.current
+    const down = performance.now() / 1000 - since > STAND ? row : row - 1
+    // On the way up it is the other side that counts.
+    const up = Math.ceil(p - 0.58)
+    return [up > 0 ? (up - 1) * one + 0.03 * one : -Infinity, down >= rows.length - 1 ? Infinity : (Math.max(-1, down) + 2) * one - 0.05 * one]
+  })
   return (
-    <section className="flight" id="services" ref={ref} data-mark={rows[0].mark} style={{ height: `${(rows.length * EACH + 1) * 100}svh` }}>
+    <section className="flight" id="services" data-pin ref={ref} data-mark={rows[0].mark} style={{ height: `${(rows.length * EACH + 1) * 100}svh` }}>
       <h2 className="sr-only">{title}</h2>
       <div className="hold">
         <canvas ref={canvas} aria-hidden="true" />

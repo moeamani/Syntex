@@ -45,6 +45,8 @@
   main { position: relative; z-index: 1; }
   main { transition: opacity 0.6s; }
   .leaving main { opacity: 0; transition-duration: 0.36s; }
+  #stage { transition: opacity 0.6s; }
+  .leap :is(main, #stage) { opacity: 0; transition-duration: 0.3s; }
 }
 
 @layer components {

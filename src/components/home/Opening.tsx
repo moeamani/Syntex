@@ -2,6 +2,7 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import type { MarkName } from '@/content/marks'
 import { getDirector } from '@/stage/director'
+import type { Hold } from '@/stage/guide'
 import { Playhead, type Stop, stopAt } from '@/stage/play'
 import { coreOf, middle, ringAt } from '@/stage/ring'
 import { cues } from '@/stage/scenes'
@@ -61,45 +62,65 @@ const OPEN = LENGTH - 0.04
 /**
  * What the scroll starts. A short scroll begins a sentence, and the logos of that sentence turn by themselves.
  * The middle one has three logos in a row, so its story runs for a few seconds while the page stands still.
+ * However hard someone scrolls, the next sentence waits until this one has arrived.
  */
 const STOPS: Stop[] = [
-  { from: 0, a: 0, b: 0, rate: 1.1 },
-  { from: 0.05, a: AT[0] + 0.12, b: AT[0] + 0.4, rate: 0.95 },
-  { from: 0.7, a: AT[3] + 0.12, b: AT[3] + 0.28, rate: 0.72 },
-  { from: 1.4, a: AT[4] + 0.18, b: AT[4] + 0.5, rate: 0.8 },
-  { from: 1.95, a: OPEN, b: OPEN, rate: 1.25 },
+  { from: 0, a: 0, b: 0, rate: 0.8 },
+  { from: 0.05, a: AT[0] + 0.12, b: AT[0] + 0.4, rate: 0.78 },
+  { from: 0.5, a: AT[3] + 0.12, b: AT[3] + 0.28, rate: 0.66 },
+  { from: 0.95, a: AT[4] + 0.18, b: AT[4] + 0.5, rate: 0.64 },
+  { from: 1.4, a: OPEN, b: OPEN, rate: 0.78 },
 ]
 /** Screens of scrolling for all of it. By then the light has to be all open. The next section waits below the light from its first moment on. */
-const SCROLL = 2.35
-const HOME = 0.4
-const HANDOVER = STOPS[STOPS.length - 1].from
+const SCROLL = 1.8
+const HOME = 0.3
+const LAST = STOPS.length - 1
+const HANDOVER = STOPS[LAST].from
+/** Seconds a sentence stands before the scroll may start the next one. */
+const STAND = 0.4
 
 /** The scroll in screens. Phones measure a screen in more than one way, so the section itself is the ruler. */
 const screensAt = (el: HTMLElement, y: number) => (y / Math.max(1, el.offsetHeight)) * (SCROLL + 1)
 
-/** The opening's own clock: takes the scroll in screens, gives back the place in the story. */
+/** The opening's own clock. `tell` takes the scroll in screens and gives back the place in the story. */
 function teller(calm: () => boolean) {
   const play = new Playhead()
   let last = 0
   let up = false
-  return (screens: number, dt: number) => {
+  let cuts = 0
+  /** The last moment that has arrived, and since how many seconds it stands. */
+  let here = 0
+  let stood = 0
+  const tell = (screens: number, dt: number, cut: number) => {
     if (Math.abs(screens - last) > 0.0005) up = screens < last
     // On the way up the first screen comes back a little before the very top.
     const { i, goal } = stopAt(STOPS, up && screens < HOME ? 0 : screens, SCROLL)
-    const speed = (screens - last) / Math.max(dt, 0.001)
     last = screens
-    if (calm() || screens >= SCROLL || play.at === null) {
-      play.jump(goal)
-      return goal
+    if (calm() || screens >= SCROLL || play.at === null || cuts !== cut) play.jump(goal)
+    else if (goal <= play.at) play.go(goal, STOPS[i].rate * 1.5, dt)
+    else {
+      // The page waits for the story, so it is never far behind. Only the scrollbar can get ahead, and then the story hurries a little.
+      const at = play.at
+      const to = Math.min(i, STOPS.findIndex((s) => s.a > at + 0.001) >>> 0)
+      play.go(goal, STOPS[to].rate * (1 + (i - to) * 1.2), dt)
     }
-    const at = play.at
-    if (goal <= at) return play.go(goal, STOPS[i].rate * 1.7, dt)
-    // The moment the story is on its way to. A visitor who is further ahead makes it hurry, never jump.
-    const to = Math.min(i, STOPS.findIndex((s) => s.a > at + 0.001) >>> 0)
-    let rate = STOPS[to].rate * (1 + (i - to) * 1.5)
-    if (i === STOPS.length - 1 && speed > 0) rate = Math.max(rate, ((OPEN - at) * speed * 1.4) / Math.max(0.02, SCROLL - screens))
-    return play.go(goal, rate, dt)
+    cuts = cut
+    const now = STOPS.findLastIndex((s) => play.at! >= s.a - 0.03)
+    stood = now === here ? stood + dt : 0
+    here = now
+    return play.at!
   }
+  /** Between which places the page may move until the story is further, in screens. */
+  const hold = (): [number, number] => {
+    const at = play.at ?? 0
+    const ready = stood > STAND ? here : here - 1
+    const below = STOPS.findIndex((s) => at <= s.b + 0.03)
+    return [
+      below < 2 ? -Infinity : below === 2 ? HOME + 0.02 : STOPS[below - 1].from + 0.02,
+      here === LAST ? Infinity : ready + 2 > LAST ? HANDOVER + 0.1 : STOPS[Math.max(0, ready) + 2].from - 0.03,
+    ]
+  }
+  return { tell, hold }
 }
 const rad = (degrees: number) => (degrees * Math.PI) / 180
 
@@ -200,10 +221,17 @@ export function Opening({ lines, children }: { lines: string[]; children: ReactN
     const director = getDirector()
     const el = ref.current
     if (!director || !el) return
-    const tell = teller(() => director.calm)
-    director.story = (y, dt) => tell(screensAt(el, y), dt)
+    const { tell, hold } = teller(() => director.calm)
+    const inPixels = (screens: number) => (screens * el.offsetHeight) / (SCROLL + 1)
+    const pages: Hold = () => {
+      const [a, b] = hold()
+      return [inPixels(a), inPixels(b)]
+    }
+    director.story = (y, dt) => tell(screensAt(el, y), dt, director.cuts)
+    director.guide.holds.add(pages)
     return () => {
       director.story = null
+      director.guide.holds.delete(pages)
     }
   }, [])
   useFrame(ref, (el, t, calm) => {
