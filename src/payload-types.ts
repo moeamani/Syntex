@@ -89,8 +89,12 @@ export interface Config {
     defaultIDType: string;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('fa' | 'en') | ('fa' | 'en')[];
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    site: Site;
+  };
+  globalsSelect: {
+    site: SiteSelect<false> | SiteSelect<true>;
+  };
   locale: 'fa' | 'en';
   widgets: {
     collections: CollectionsWidget;
@@ -120,7 +124,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Drag the rows to change the order on the home page.
+ * The order of this list is the order on the home page. Drag a row to move it.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
@@ -478,6 +482,346 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Choose Persian or English at the top of this page, change the text and press Save. The site shows it on the next visit. Versions keeps the last 30 saves, so you can go back.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site".
+ */
+export interface Site {
+  id: string;
+  details: {
+    /**
+     * In Google Calendar, create an appointment schedule, press Share and paste the link here. "Book a consultation" then opens your free days and times. While this is empty, it shows your email and number.
+     */
+    booking?: string | null;
+    email: string;
+    phone: string;
+  };
+  hero?: {
+    line1?: string | null;
+    line2?: string | null;
+    last?: string | null;
+    sub?: string | null;
+    more?: string | null;
+  };
+  story?: {
+    one?: string | null;
+    two?: string | null;
+    three?: string | null;
+  };
+  process?: {
+    idea?: {
+      title?: string | null;
+      question?: string | null;
+      answer?: string | null;
+    };
+    plan?: {
+      title?: string | null;
+      question?: string | null;
+      answer?: string | null;
+    };
+    design?: {
+      title?: string | null;
+      question?: string | null;
+      answer?: string | null;
+    };
+    build?: {
+      title?: string | null;
+      question?: string | null;
+      answer?: string | null;
+    };
+    pause?: string | null;
+    play?: string | null;
+  };
+  demo?: {
+    to?: string | null;
+    team?: string | null;
+    message?: string | null;
+    sent?: string | null;
+    product?: string | null;
+    inbox?: string | null;
+    question1?: string | null;
+    question2?: string | null;
+    question3?: string | null;
+    draft?: string | null;
+    answer?: string | null;
+    send?: string | null;
+    edit?: string | null;
+    sources?: string | null;
+    source1?: string | null;
+    source2?: string | null;
+    person?: string | null;
+    ready?: string | null;
+  };
+  services?: {
+    design?: {
+      first?: string | null;
+      second?: string | null;
+      third?: string | null;
+      text?: string | null;
+    };
+    frontend?: {
+      first?: string | null;
+      second?: string | null;
+      third?: string | null;
+      text?: string | null;
+    };
+    backend?: {
+      first?: string | null;
+      second?: string | null;
+      third?: string | null;
+      text?: string | null;
+    };
+    seo?: {
+      first?: string | null;
+      second?: string | null;
+      third?: string | null;
+      text?: string | null;
+    };
+    marketing?: {
+      first?: string | null;
+      second?: string | null;
+      third?: string | null;
+      text?: string | null;
+    };
+    title?: string | null;
+  };
+  team?: {
+    skills?: string | null;
+    one?: string | null;
+    two?: string | null;
+  };
+  contact?: {
+    before?: string | null;
+    last?: string | null;
+    /**
+     * Can stay empty.
+     */
+    after?: string | null;
+    emailCopied?: string | null;
+    phoneCopied?: string | null;
+  };
+  talk?: {
+    title?: string | null;
+    text?: string | null;
+    bookTitle?: string | null;
+    bookText?: string | null;
+    bookByMail?: string | null;
+    choose?: string | null;
+    newTab?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    close?: string | null;
+  };
+  menu?: {
+    services?: string | null;
+    process?: string | null;
+    contact?: string | null;
+    book?: string | null;
+    open?: string | null;
+    language?: string | null;
+    skip?: string | null;
+  };
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  missing?: {
+    title?: string | null;
+    text?: string | null;
+    back?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site_select".
+ */
+export interface SiteSelect<T extends boolean = true> {
+  details?:
+    | T
+    | {
+        booking?: T;
+        email?: T;
+        phone?: T;
+      };
+  hero?:
+    | T
+    | {
+        line1?: T;
+        line2?: T;
+        last?: T;
+        sub?: T;
+        more?: T;
+      };
+  story?:
+    | T
+    | {
+        one?: T;
+        two?: T;
+        three?: T;
+      };
+  process?:
+    | T
+    | {
+        idea?:
+          | T
+          | {
+              title?: T;
+              question?: T;
+              answer?: T;
+            };
+        plan?:
+          | T
+          | {
+              title?: T;
+              question?: T;
+              answer?: T;
+            };
+        design?:
+          | T
+          | {
+              title?: T;
+              question?: T;
+              answer?: T;
+            };
+        build?:
+          | T
+          | {
+              title?: T;
+              question?: T;
+              answer?: T;
+            };
+        pause?: T;
+        play?: T;
+      };
+  demo?:
+    | T
+    | {
+        to?: T;
+        team?: T;
+        message?: T;
+        sent?: T;
+        product?: T;
+        inbox?: T;
+        question1?: T;
+        question2?: T;
+        question3?: T;
+        draft?: T;
+        answer?: T;
+        send?: T;
+        edit?: T;
+        sources?: T;
+        source1?: T;
+        source2?: T;
+        person?: T;
+        ready?: T;
+      };
+  services?:
+    | T
+    | {
+        design?:
+          | T
+          | {
+              first?: T;
+              second?: T;
+              third?: T;
+              text?: T;
+            };
+        frontend?:
+          | T
+          | {
+              first?: T;
+              second?: T;
+              third?: T;
+              text?: T;
+            };
+        backend?:
+          | T
+          | {
+              first?: T;
+              second?: T;
+              third?: T;
+              text?: T;
+            };
+        seo?:
+          | T
+          | {
+              first?: T;
+              second?: T;
+              third?: T;
+              text?: T;
+            };
+        marketing?:
+          | T
+          | {
+              first?: T;
+              second?: T;
+              third?: T;
+              text?: T;
+            };
+        title?: T;
+      };
+  team?:
+    | T
+    | {
+        skills?: T;
+        one?: T;
+        two?: T;
+      };
+  contact?:
+    | T
+    | {
+        before?: T;
+        last?: T;
+        after?: T;
+        emailCopied?: T;
+        phoneCopied?: T;
+      };
+  talk?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        bookTitle?: T;
+        bookText?: T;
+        bookByMail?: T;
+        choose?: T;
+        newTab?: T;
+        email?: T;
+        phone?: T;
+        close?: T;
+      };
+  menu?:
+    | T
+    | {
+        services?: T;
+        process?: T;
+        contact?: T;
+        book?: T;
+        open?: T;
+        language?: T;
+        skip?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  missing?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        back?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

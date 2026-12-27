@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { imageToDots } from '../cms/dots'
 import { refreshAfterChange, refreshAfterDelete } from '../cms/refresh'
+import { SHOW_PROJECTS } from '../content/site'
 
 const FOLDER = path.resolve(process.cwd(), 'data/screens')
 
@@ -15,6 +16,7 @@ export const Screens: CollectionConfig = {
   labels: { singular: { en: 'Screen', fa: 'صفحهٔ محصول' }, plural: { en: 'Screens', fa: 'صفحه‌های محصول' } },
   access: { read: ({ req }) => Boolean(req.user) },
   admin: {
+    hidden: !SHOW_PROJECTS,
     group: { en: 'Work', fa: 'نمونه‌کارها' },
     useAsTitle: 'title',
     defaultColumns: ['filename', 'title', 'updatedAt'],

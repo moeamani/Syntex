@@ -1,6 +1,5 @@
 'use client'
 import { useRef } from 'react'
-import type { HomeCopy } from '@/content/home'
 import type { MarkName } from '@/content/marks'
 import { clamp, smooth, useFrame, usePointer } from './draw'
 import { partsOf, type Slab, Trails } from './trail'
@@ -14,8 +13,10 @@ const HOLD: Partial<Record<MarkName, { at: [number, number][]; size: number }>> 
   marketing: { at: [[0, -132], [0, 26]], size: 0.94 },
 }
 
+type Row = { mark: MarkName; first: string; second: string; third: string; text: string }
+
 /** The services. For each one a logo flies in piece by piece, and every piece leaves light behind it. */
-export function Flight({ rows, title }: { rows: HomeCopy['flight']['rows']; title: string }) {
+export function Flight({ rows, title }: { rows: Row[]; title: string }) {
   const ref = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const art = useRef<Trails | null>(null)
@@ -69,8 +70,8 @@ export function Flight({ rows, title }: { rows: HomeCopy['flight']['rows']; titl
         {rows.map((r) => (
           <div className="says" key={r.mark}>
             <h3>
-              {r.words.map((w) => (
-                <span key={w}>
+              {[r.first, r.second, r.third].map((w, i) => (
+                <span key={i}>
                   <i>{w}</i>{' '}
                 </span>
               ))}

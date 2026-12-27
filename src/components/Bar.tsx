@@ -1,25 +1,26 @@
 'use client'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { copy, type Lang } from '@/content/copy'
-import { home } from '@/content/home'
+import type { Lang } from '@/content/copy'
 import type { MarkName } from '@/content/marks'
 import { getDirector } from '@/stage/director'
+import { Note } from './Copy'
 import { Go } from './Go'
 import { Mark } from './home/Mark'
+import { useSpeech } from './Speak'
 
-/** The logo and language on top, and a dock at the bottom whose logo follows the section on screen. */
-export function Bar({ lang }: { lang: Lang }) {
-  const t = copy[lang]
+/** The logo on top, and a dock at the bottom whose logo follows the section on screen. */
+export function Bar() {
+  const { lang, t, change, warm, view, open: talk } = useSpeech()
   const path = usePathname()
   const [open, setOpen] = useState(false)
   const [small, setSmall] = useState(false)
   const [mark, setMark] = useState<MarkName>('hq')
-  const [light, setLight] = useState(false)
-  const [gone, setGone] = useState(false)
+  const [end, setEnd] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const dock = useRef<HTMLDivElement>(null)
   const other: Lang = lang === 'fa' ? 'en' : 'fa'
+  const page = path.replace(/^\/(fa|en)/, '')
 
   useEffect(() => {
     let last = scrollY
@@ -33,12 +34,10 @@ export function Bar({ lang }: { lang: Lang }) {
         if (y > last) setOpen(false)
         last = y
       }
-      const at = (h: number) => [...document.querySelectorAll<HTMLElement>('main section[data-mark]')].find((s) => { const b = s.getBoundingClientRect(); return b.top <= h && b.bottom > h })
-      const now = at(innerHeight * 0.5)?.dataset.mark
+      const now = [...document.querySelectorAll<HTMLElement>('main section[data-mark]')].find((s) => { const b = s.getBoundingClientRect(); return b.top <= innerHeight * 0.5 && b.bottom > innerHeight * 0.5 })?.dataset.mark
       if (now) setMark(now as MarkName)
-      const top = at(30)
-      setLight(!!top && (top.classList.contains('light') || top.dataset.lit === '1'))
-      setGone(!!document.getElementById('contact') && document.getElementById('contact')!.getBoundingClientRect().top < innerHeight * 0.45)
+      const contact = document.querySelector('main #contact')
+      setEnd(!!contact && contact.getBoundingClientRect().top < innerHeight * 0.45)
     }
     const ask = () => {
       if (!id) id = requestAnimationFrame(look)
@@ -54,11 +53,11 @@ export function Bar({ lang }: { lang: Lang }) {
       })
     }
     const onDown = (e: PointerEvent) => !dock.current?.contains(e.target as Node) && setOpen(false)
-    setMark('hq')
+    if (!document.querySelector('main section[data-mark]')) setMark('hq')
     look()
     // Pinned sections change their logo a moment after the scroll.
     const watch = new MutationObserver(ask)
-    watch.observe(document.querySelector('main')!, { subtree: true, attributeFilter: ['data-mark', 'data-lit'] })
+    watch.observe(document.querySelector('main')!, { subtree: true, attributeFilter: ['data-mark'] })
     addEventListener('scroll', ask, { passive: true })
     addEventListener('keydown', onKey)
     addEventListener('pointerdown', onDown)
@@ -70,40 +69,59 @@ export function Bar({ lang }: { lang: Lang }) {
       removeEventListener('keydown', onKey)
       removeEventListener('pointerdown', onDown)
     }
-  }, [path])
+  }, [page])
 
   const links = [
-    { href: `/${lang}#services`, text: home[lang].nav.services },
-    { href: `/${lang}#process`, text: home[lang].nav.process },
+    { href: `/${lang}#services`, text: t.menu.services },
+    { href: `/${lang}#process`, text: t.menu.process },
   ]
   return (
     <header>
-      <div className={`strip${light ? ' onlight' : ''}`}>
+      <div className="strip">
         <Go className="logo" href={`/${lang}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" width={78} height={35} alt="Syntex" />
         </Go>
-        {/* A full page load on purpose: the direction, the fonts and every word change. */}
-        <a className="lang" href={path.replace(/^\/(fa|en)/, `/${other}`)} lang={other} hrefLang={other} onClick={() => getDirector()?.rememberPlace(other)}>
-          {t.other}
-        </a>
       </div>
-      <div ref={dock} className={`dock${small && !open ? ' small' : ''}${open ? ' open' : ''}${gone ? ' gone' : ''}`}>
-        <button ref={button} type="button" aria-expanded={open || !small} aria-controls="menu" onClick={() => (small ? (setSmall(false), setOpen(true)) : setOpen(!open))}>
+      <div ref={dock} className={`dock${small && !open ? ' small' : ''}${open ? ' open' : ''}${end ? ' end' : ''}`}>
+        <button ref={button} type="button" className="menu" aria-expanded={open || !small} aria-controls="menu" onClick={() => (small ? (setSmall(false), setOpen(true)) : setOpen(!open))}>
           <Mark key={mark} name={mark} />
-          <span className="sr-only">{t.menu}</span>
+          <span className="sr-only">{t.menu.open}</span>
         </button>
-        <nav id="menu" aria-label={t.menu}>
+        <nav id="menu" aria-label={t.menu.open}>
           {links.map((l) => (
             <Go key={l.href} href={l.href} onClick={() => setOpen(false)}>
               {l.text}
             </Go>
           ))}
         </nav>
-        <a className="gold" href="#contact">
-          {home[lang].talk}
+        <a
+          className="lang"
+          href={`/${other}${page}`}
+          hrefLang={other}
+          aria-label={t.menu.language}
+          onPointerEnter={warm}
+          onFocus={warm}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey) return
+            // A project page has its text from the CMS, so it loads again and only keeps the place.
+            if (page.startsWith('/work/')) return getDirector()?.rememberPlace(other)
+            e.preventDefault()
+            setOpen(false)
+            change()
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <ellipse cx="12" cy="12" rx="4" ry="9" />
+            <path d="M3 12h18" />
+          </svg>
         </a>
+        <button type="button" className="gold" aria-haspopup="dialog" onClick={() => talk('contact')}>
+          {t.menu.contact}
+        </button>
       </div>
+      {!view && <Note />}
     </header>
   )
 }

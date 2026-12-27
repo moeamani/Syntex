@@ -32,9 +32,6 @@ if ((await payload.count({ collection: 'projects' })).totalDocs) {
   process.exit(0)
 }
 
-const { SEED_EMAIL: email, SEED_PASSWORD: password } = process.env
-if (email && password && !(await payload.count({ collection: 'users' })).totalDocs) await payload.create({ collection: 'users', data: { email, password } })
-
 const ids: Record<string, string> = {}
 for (const s of screens) {
   const data = await picture(s.file)

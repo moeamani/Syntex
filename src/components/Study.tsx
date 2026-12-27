@@ -1,4 +1,4 @@
-import { copy, digits, type Lang } from '@/content/copy'
+import { digits, type Lang, STUDY } from '@/content/copy'
 import { dotsUrl, screensOf } from '@/cms/screens'
 import type { Project, Screen } from '@/payload-types'
 import { cues, formsOf, type SceneCue, type ScreenForm } from '@/stage/scenes'
@@ -25,7 +25,7 @@ function stepScene(step: Step, forms: ScreenForm[], fallback?: Screen): Omit<Sce
 }
 
 export function Study({ lang, project: p, next }: { lang: Lang; project: Project; next: Project | null }) {
-  const t = copy[lang]
+  const t = STUDY[lang]
   const s = p.study!
   const screens = screensOf(p.screens)
   const opening = `project-${p.slug}`
@@ -107,7 +107,7 @@ export function Study({ lang, project: p, next }: { lang: Lang; project: Project
       )}
 
       {screens.length > 0 && (
-        <section className="plates" aria-label={t.study.contents} {...cues([{ form: 'halo', pose: 'hush', hold: [0.22, 1.2] }], 'cross')}>
+        <section className="plates" aria-label={t.contents} {...cues([{ form: 'halo', pose: 'hush', hold: [0.22, 1.2] }], 'cross')}>
           {screens.map((x) => {
             const tall = (x.height ?? 1) > (x.width ?? 1)
             return (
@@ -146,12 +146,12 @@ export function Study({ lang, project: p, next }: { lang: Lang; project: Project
 
       <p className="onward">
         <Go href={next ? `/${lang}/work/${next.slug}` : `/${lang}#work`}>
-          {next && <span>{t.study.next}</span>}
-          <b>{next ? next.name : t.study.others}</b>
+          {next && <span>{t.next}</span>}
+          <b>{next ? next.name : t.others}</b>
         </Go>
       </p>
 
-      <Contact lang={lang} />
+      <Contact />
       <Scenes />
     </main>
   )

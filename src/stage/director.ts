@@ -190,6 +190,30 @@ export class Director {
     const i = parts.findLastIndex((p) => this.top(p) <= scrollY + 1)
     if (i >= 0) stored(PLACE, JSON.stringify([i, (scrollY - this.top(parts[i])) / parts[i].offsetHeight]))
   }
+  /** Changes the language without leaving the page: the visitor stays at the same spot, and the stage reads the new direction. */
+  turn(change: () => void) {
+    const { main } = this
+    const parts = [...(main?.children ?? [])] as HTMLElement[]
+    const i = parts.findLastIndex((p) => this.top(p) <= scrollY + 1)
+    const from = i < 0 ? 0 : (scrollY - this.top(parts[i])) / Math.max(1, parts[i].offsetHeight)
+    change()
+    if (!main) return
+    this.rtl = document.documentElement.dir === 'rtl'
+    this.measure()
+    ScrollTrigger.refresh()
+    if (i >= 0) this.jump(this.top(parts[i]) + from * parts[i].offsetHeight)
+  }
+
+  /** Keeps the page still while a window is open over it. */
+  still(on: boolean) {
+    const root = document.documentElement
+    // The space of the scrollbar stays, so nothing jumps to the side.
+    root.style.paddingInlineEnd = on ? `${innerWidth - root.clientWidth}px` : ''
+    root.classList.toggle('still', on)
+    if (on) this.lenis?.stop()
+    else this.lenis?.start()
+  }
+
   private returnToPlace(main: HTMLElement) {
     const saved = stored(PLACE)
     stored(PLACE, '')
@@ -333,7 +357,7 @@ export class Director {
 
   private onAnchor(e: MouseEvent) {
     const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href*="#"]')
-    if (!a || a.pathname !== location.pathname || e.metaKey || e.ctrlKey) return
+    if (!a || e.defaultPrevented || a.pathname !== location.pathname || e.metaKey || e.ctrlKey) return
     const target = document.getElementById(a.hash.slice(1))
     if (!target) return
     e.preventDefault()

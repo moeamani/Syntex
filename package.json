@@ -8,15 +8,16 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run prepare:cms && next build",
+    "prepare:cms": "payload run src/cms/prepare.ts",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "migrate": "payload migrate",
     "seed": "payload run src/seed/index.ts",
-    "setup": "npm run migrate && npm run seed",
+    "setup": "npm run prepare:cms && npm run seed",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --import tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@fontsource-variable/alexandria": "^6.0.0",

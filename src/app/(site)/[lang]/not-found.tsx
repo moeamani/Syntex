@@ -1,14 +1,12 @@
 'use client'
-import { useParams } from 'next/navigation'
 import { Go } from '@/components/Go'
+import { useSpeech } from '@/components/Speak'
 import { Scenes } from '@/components/Stage'
-import { copy, DEFAULT_LANG, isLang } from '@/content/copy'
 import { cues } from '@/stage/scenes'
 
 export default function NotFound() {
-  const param = String(useParams().lang ?? '')
-  const lang = isLang(param) ? param : DEFAULT_LANG
-  const t = copy[lang].missing
+  const { lang, t: all } = useSpeech()
+  const t = all.missing
   return (
     <main id="main">
       <section className="intro" {...cues([{ form: 'tangle', pose: 'tangle', hold: [0, 9] }], 'cross')}>

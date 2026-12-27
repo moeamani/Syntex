@@ -264,8 +264,8 @@ export function Opening({ lines, children }: { lines: string[]; children: ReactN
       <div className="hold">
         <canvas ref={canvas} aria-hidden="true" />
         <div className="hero">{children}</div>
-        {lines.map((l) => (
-          <p key={l} className="says1">
+        {lines.map((l, i) => (
+          <p key={i} className="says1">
             <span>{l}</span>
           </p>
         ))}

@@ -1,25 +1,23 @@
-import { copy, digits, EMAIL, type Lang, PHONE } from '@/content/copy'
+'use client'
 import { cues } from '@/stage/scenes'
+import { Copy } from './Copy'
+import { useSpeech } from './Speak'
 
-export function Contact({ lang }: { lang: Lang }) {
-  const t = copy[lang]
+export function Contact() {
+  const { t, open } = useSpeech()
   return (
     <section id="contact" className="contact" data-disc="end" {...cues([{ form: 'dust', pose: 'horizon', hold: [0.5, 9] }], 'cross')}>
       <h2>
         {t.contact.before} <em className="px dots">{t.contact.last}</em> {t.contact.after}
       </h2>
       <p className="cta">
-        <a className="pill" href={`mailto:${EMAIL}`}>
-          {t.book}
-        </a>
+        <button type="button" className="pill" aria-haspopup="dialog" onClick={() => open('book')}>
+          {t.menu.book}
+        </button>
       </p>
       <p className="reach">
-        <a dir="ltr" href={`mailto:${EMAIL}`}>
-          {EMAIL}
-        </a>
-        <a dir="ltr" href={PHONE.href}>
-          {digits(lang, PHONE.text)}
-        </a>
+        <Copy what="email" />
+        <Copy what="phone" />
       </p>
     </section>
   )

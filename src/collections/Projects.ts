@@ -1,5 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 import { refreshAfterChange, refreshAfterDelete } from '../cms/refresh'
+import { SHOW_PROJECTS } from '../content/site'
 
 const text = (name: string, en: string, fa: string, more: object = {}): Field => ({ name, type: 'text', localized: true, label: { en, fa }, ...more }) as Field
 const area = (name: string, en: string, fa: string, more: object = {}): Field => ({ name, type: 'textarea', localized: true, label: { en, fa }, ...more }) as Field
@@ -9,9 +10,10 @@ export const Projects: CollectionConfig = {
   slug: 'projects',
   labels: { singular: { en: 'Project', fa: 'پروژه' }, plural: { en: 'Projects', fa: 'پروژه‌ها' } },
   orderable: true,
-  access: { read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }) },
+  access: { read: ({ req }) => Boolean(req.user) || (SHOW_PROJECTS && { _status: { equals: 'published' } }) },
   versions: { drafts: true, maxPerDoc: 20 },
   admin: {
+    hidden: !SHOW_PROJECTS,
     group: { en: 'Work', fa: 'نمونه‌کارها' },
     useAsTitle: 'name',
     defaultColumns: ['name', 'shape', '_status', 'updatedAt'],
