@@ -59,14 +59,14 @@ function plan() {
 
 /** The story from 0 to 1: the words stay until here, then the squares fly. And how much of it passes in a second. */
 const WORDS = 0.2
-const RATE = { arrive: 0.8, words: 0.15, fly: 0.2 }
+const RATE = { arrive: 0.95, words: 0.15, fly: 0.24 }
 /** The height of the section, and how much of its end lies below the rising gold circle (`.last` in home.css), in screens. */
-const HIGH = 1.8
+const HIGH = 2.3
 const RISE = 1.45
 /** From here on the logo stands. */
 const BUILT = 0.86
 
-/** All the logos on screen come apart and build the Syntex logo out of their squares. Reaching the section starts it. It plays once, at its own speed, and the page waits until the logo stands. */
+/** All the logos on screen come apart and build the Syntex logo out of their squares. Reaching the section starts it. It plays once, at its own speed, and the page only leaves once the logo stands. */
 export function Gather({ a, b }: { a: string; b: [string, string] }) {
   const ref = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -90,11 +90,13 @@ export function Gather({ a, b }: { a: string; b: [string, string] }) {
     if (calm) play.current.jump(1)
     else if (box.top > H * 0.95) play.current.jump(-1)
     else if (box.top < H * 0.45) {
-      play.current.go(1, now < 0 ? RATE.arrive : now < WORDS ? RATE.words : RATE.fly, dt)
+      const rate = now < 0 ? RATE.arrive : now < WORDS ? RATE.words : RATE.fly
+      // A visitor who scrolls on makes it hurry a little.
+      play.current.go(1, rate * (1 + 0.8 * clamp((page - now) * 2.5)), dt)
     }
     const p = play.current.at ?? -1
     el.style.setProperty('--a', String((1 - smooth(0.2, 0.34, p)) * smooth(-0.35, -0.05, p)))
-    el.style.setProperty('--b', String(smooth(0.68, 0.84, p) * (1 - smooth(1, 1.5, page))))
+    el.style.setProperty('--b', String(smooth(0.68, 0.84, p) * (1 - smooth(1, 1.3, page))))
     el.dataset.at = p > 0.7 ? '1' : '0'
     const m = pointer(canvas.current, calm)
     const tall = w / h < 0.9
@@ -146,9 +148,9 @@ export function Gather({ a, b }: { a: string; b: [string, string] }) {
       ctx.fillRect(x, y, z + w1 * k, z + h1 * k)
     }
   })
-  useHold(ref, (el) => [-Infinity, (play.current?.at ?? -1) >= BUILT ? Infinity : (el.offsetHeight * 0.25) / HIGH])
+  useHold(ref, (el) => ((play.current?.at ?? -1) >= BUILT ? Infinity : (el.offsetHeight * (HIGH - RISE) * 0.9) / HIGH))
   return (
-    <section className="gather" data-pin style={{ height: `${HIGH * 100}svh` }} ref={ref} data-mark="hq" data-at="0">
+    <section className="gather" style={{ height: `${HIGH * 100}svh` }} ref={ref} data-mark="hq" data-at="0">
       <div className="hold">
         <canvas ref={canvas} aria-hidden="true" />
         <h2>

@@ -155,25 +155,19 @@ export function usePointer() {
   }).current
 }
 
-/** Lets a scene hold the page while it plays. It answers in pixels, from the top of its section. */
-export function useHold<T extends HTMLElement>(ref: RefObject<T | null>, hold: (el: T) => [up: number, down: number]) {
+/** Keeps the page from leaving a scene before its end. The scene answers how far down the page may go, in pixels from the top of its section. */
+export function useHold<T extends HTMLElement>(ref: RefObject<T | null>, hold: (el: T) => number) {
   const latest = useRef(hold)
   useEffect(() => {
     latest.current = hold
   })
   useEffect(() => {
-    const guide = getDirector()?.guide
-    if (!guide) return
-    const ask: Hold = () => {
-      const el = ref.current
-      if (!el) return [-Infinity, Infinity]
-      const top = el.getBoundingClientRect().top + scrollY
-      const [up, down] = latest.current(el)
-      return [top + up, top + down]
-    }
-    guide.holds.add(ask)
+    const holds = getDirector()?.guide.holds
+    if (!holds) return
+    const ask: Hold = () => (ref.current ? ref.current.getBoundingClientRect().top + scrollY + latest.current(ref.current) : Infinity)
+    holds.add(ask)
     return () => {
-      guide.holds.delete(ask)
+      holds.delete(ask)
     }
   }, [ref])
 }

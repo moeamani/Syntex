@@ -4,74 +4,56 @@ import type Lenis from 'lenis'
 import type { VirtualScrollData } from 'lenis'
 import { Guide } from './guide'
 
-const g = globalThis as unknown as { scrollY: number }
-let lenis: { targetScroll: number; animatedScroll: number; velocity: number; isStopped: boolean; isScrolling: boolean | string; scrollTo: (to: number) => void }
+const g = globalThis as unknown as { scrollY: number; innerHeight: number }
+let lenis: { targetScroll: number; animatedScroll: number; isStopped: boolean }
 let guide: Guide
 
-/** One turn of the wheel, and what is left of it. */
+/** One turn of the wheel, or one move of a finger. */
 const turn = (deltaY: number, type = 'wheel') => {
   let prevented = false
   const data = { deltaX: 0, deltaY, event: { type, cancelable: true, preventDefault: () => (prevented = true) } } as unknown as VirtualScrollData
   const goes = guide.steer(data)
-  if (goes) lenis.targetScroll += data.deltaY
-  return { moved: goes ? data.deltaY : 0, prevented }
-}
-const frames = (seconds: number) => {
-  for (let i = 0; i < seconds * 60; i++) guide.step(1 / 60)
+  if (goes && type === 'wheel') lenis.targetScroll += data.deltaY
+  return { goes, prevented }
 }
 
 beforeEach(() => {
   g.scrollY = 0
-  lenis = { targetScroll: 0, animatedScroll: 0, velocity: 0, isStopped: false, isScrolling: false, scrollTo: (to) => (g.scrollY = lenis.targetScroll = lenis.animatedScroll = to) }
+  g.innerHeight = 1000
+  lenis = { targetScroll: 0, animatedScroll: 0, isStopped: false }
   guide = new Guide()
   guide.lenis = lenis as unknown as Lenis
-  guide.screen = 1000
-  guide.gaps = [[2000, 3500]]
+  guide.holds.add(() => Infinity)
 })
 
-test('a wild flick moves the page no further ahead than the limit', () => {
+test('ordinary scrolling passes unchanged, a wild flick is limited', () => {
+  for (let i = 0; i < 5; i++) turn(120)
+  assert.equal(lenis.targetScroll, 600)
   for (let i = 0; i < 40; i++) turn(400)
-  assert.equal(lenis.targetScroll, 300)
-  assert.equal(turn(400).prevented, true)
+  assert.equal(lenis.targetScroll, 1300)
 })
 
-test('a scene that is still playing holds the page in both directions', () => {
-  lenis.scrollTo(1000)
-  guide.holds.add(() => [900, 1100])
-  turn(250)
-  assert.equal(lenis.targetScroll, 1100)
-  turn(-250)
-  assert.equal(lenis.targetScroll, 900)
+test('the page does not leave a scene before its end, but may go back', () => {
+  guide.holds.add(() => 700)
+  turn(500)
+  turn(500)
+  assert.equal(lenis.targetScroll, 700)
+  assert.deepEqual(turn(500), { goes: false, prevented: true })
+  turn(-300)
+  assert.equal(lenis.targetScroll, 400)
+})
+
+test('a finger moves the page freely and waits only at the end of a scene', () => {
+  guide.holds.add(() => 700)
+  assert.deepEqual(turn(400, 'touchmove'), { goes: true, prevented: false })
+  g.scrollY = 700
+  assert.deepEqual(turn(5, 'touchmove'), { goes: false, prevented: true })
+  assert.deepEqual(turn(-5, 'touchmove'), { goes: true, prevented: false })
 })
 
 test('a scene the page has already passed does not hold it', () => {
-  lenis.scrollTo(4000)
-  guide.holds.add(() => [-Infinity, 1100])
-  assert.equal(turn(100).moved, 100)
-})
-
-test('between two sections the page arrives by itself, and can turn around', () => {
-  lenis.scrollTo(1990)
-  frames(0.1)
-  assert.equal(g.scrollY, 1990)
-  lenis.scrollTo(2060)
-  frames(0.5)
-  assert.ok(g.scrollY > 2060 && g.scrollY < 3500)
-  assert.equal(turn(300).moved, 0)
-  frames(4)
-  assert.ok(Math.abs(g.scrollY - 3500) < 1)
-  // What is left of the same movement does not run on.
-  assert.equal(turn(300).moved, 0)
-
-  guide.clear()
-  lenis.scrollTo(2600)
-  guide.step(1 / 60)
-  turn(-300)
-  frames(4)
-  assert.ok(Math.abs(g.scrollY - 2000) < 1)
-})
-
-test('other pages scroll as always', () => {
-  guide.gaps = []
-  assert.equal(turn(5000).moved, 5000)
+  lenis.targetScroll = lenis.animatedScroll = 4000
+  guide.holds.add(() => 700)
+  turn(100)
+  assert.equal(lenis.targetScroll, 4100)
 })

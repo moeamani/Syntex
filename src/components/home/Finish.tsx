@@ -107,7 +107,7 @@ export function Finish({ children }: { children: ReactNode }) {
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   })
   return (
-    <div className="last" data-end>
+    <div className="last">
       <canvas ref={canvas} className="lastart" aria-hidden="true" />
       <section id="contact" className="finish" data-mark="hq" ref={section}>
         <noscript>

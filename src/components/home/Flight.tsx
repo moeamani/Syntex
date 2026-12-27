@@ -16,17 +16,13 @@ const HOLD: Partial<Record<MarkName, { at: [number, number][]; size: number }>> 
 }
 
 /** Screens of scrolling for each service. */
-const EACH = 0.45
-/** How many logos fly by in a second. */
-const RATE = 0.68
-/** Seconds a logo stands before the scroll may send in the next one. */
-const STAND = 0.5
+const EACH = 0.6
 
 type Row = { mark: MarkName; first: string; second: string; third: string; text: string }
 
 /**
  * The services. For each one a logo flies in piece by piece, and every piece leaves light behind it.
- * A short scroll sends the next one in. The flight itself takes its own time, and the page waits until the logo has arrived.
+ * A short scroll sends the next one in. The flight itself takes its own time, and the page only leaves once the last logo is there.
  */
 export function Flight({ rows, title }: { rows: Row[]; title: string }) {
   const ref = useRef<HTMLElement>(null)
@@ -35,7 +31,6 @@ export function Flight({ rows, title }: { rows: Row[]; title: string }) {
   const play = useRef(new Playhead())
   const before = useRef(0)
   const cuts = useRef(0)
-  const here = useRef({ row: -1, since: 0 })
   const pointer = usePointer()
   useFrame(ref, (el, t, calm) => {
     if (!canvas.current) return
@@ -53,11 +48,8 @@ export function Flight({ rows, title }: { rows: Row[]; title: string }) {
     // The first logo flies in, also along a link. Coming from below, the last one is already there.
     else if (cuts.current !== cut || play.current.at === null) play.current.jump(box.top > vh * -0.3 ? -0.6 : goal)
     cuts.current = cut
-    // Only the scrollbar can get more than one logo ahead.
-    const p = play.current.go(goal, RATE * Math.max(1, Math.abs(goal - play.current.at!) - 0.5), dt)
-    // The last logo that has arrived, and since when.
-    const row = Math.floor(p - 0.36)
-    if (row !== here.current.row) here.current = { row, since: t }
+    // A visitor who is further ahead makes the flight hurry a little.
+    const p = play.current.go(goal, 0.95 * clamp(Math.abs(goal - play.current.at!) * 1.25, 1, 2.3), dt)
     const w = canvas.current.clientWidth
     const h = canvas.current.clientHeight
     const tall = w / h < 0.9
@@ -92,17 +84,9 @@ export function Flight({ rows, title }: { rows: Row[]; title: string }) {
     el.dataset.mark = rows[now].mark
     art.current.draw(slabs, Math.min(w, h) * (tall ? 0.13 : 0.092), t, [m[0], m[1], m[2]], tall ? 2 : 1.5)
   })
-  useHold(ref, (el) => {
-    const p = play.current.at ?? -0.6
-    const one = (el.offsetHeight * EACH) / (rows.length * EACH + 1)
-    const { row, since } = here.current
-    const down = performance.now() / 1000 - since > STAND ? row : row - 1
-    // On the way up it is the other side that counts.
-    const up = Math.ceil(p - 0.58)
-    return [up > 0 ? (up - 1) * one + 0.03 * one : -Infinity, down >= rows.length - 1 ? Infinity : (Math.max(-1, down) + 2) * one - 0.05 * one]
-  })
+  useHold(ref, (el) => ((play.current.at ?? 0) > rows.length - 0.75 ? Infinity : (el.offsetHeight * rows.length * EACH) / (rows.length * EACH + 1) - 2))
   return (
-    <section className="flight" id="services" data-pin ref={ref} data-mark={rows[0].mark} style={{ height: `${(rows.length * EACH + 1) * 100}svh` }}>
+    <section className="flight" id="services" ref={ref} data-mark={rows[0].mark} style={{ height: `${(rows.length * EACH + 1) * 100}svh` }}>
       <h2 className="sr-only">{title}</h2>
       <div className="hold">
         <canvas ref={canvas} aria-hidden="true" />

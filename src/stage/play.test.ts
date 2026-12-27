@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Playhead, stopAt } from './play'
+import { Playhead } from './play'
 
 const run = (p: Playhead, goal: number, rate: number, seconds: number, fps = 60) => {
   const seen: number[] = []
@@ -24,12 +24,4 @@ test('a playhead turns around when the visitor scrolls back', () => {
   p.jump(0)
   run(p, 3, 1, 1)
   assert.equal(run(p, 0, 1, 3).at(-1), 0)
-})
-
-test('the scroll picks the moment', () => {
-  const stops = [{ from: 0, a: 0, b: 0, rate: 1 }, { from: 0.5, a: 2, b: 3, rate: 1 }]
-  assert.deepEqual(stopAt(stops, 0.49, 1), { i: 0, goal: 0 })
-  assert.deepEqual(stopAt(stops, 0.5, 1), { i: 1, goal: 2 })
-  assert.deepEqual(stopAt(stops, 0.75, 1), { i: 1, goal: 2.5 })
-  assert.deepEqual(stopAt(stops, 9, 1), { i: 1, goal: 3 })
 })

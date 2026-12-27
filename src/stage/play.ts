@@ -24,19 +24,8 @@ export class Playhead {
     return this.at!
   }
 
-  jump(to: number, speed = 0) {
+  jump(to: number) {
     this.at = to
-    this.speed = speed
+    this.speed = 0
   }
-}
-
-/** A moment of a scene: the scroll it starts at, in screens, and the two places in the story it moves between while the scroll stays here. */
-export type Stop = { from: number; a: number; b: number; rate: number }
-
-/** Which moment the scroll asks for, and where exactly in it. */
-export function stopAt(stops: Stop[], screens: number, end: number) {
-  const i = Math.max(0, stops.findLastIndex((s) => screens >= s.from))
-  const { from, a, b } = stops[i]
-  const next = stops[i + 1]?.from ?? end
-  return { i, goal: a + (b - a) * clamp((screens - from) / Math.max(0.001, next - from)) }
 }

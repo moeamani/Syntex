@@ -81,7 +81,7 @@ export class Director {
   readonly guide = new Guide()
   /** Counts the jumps along a link. The scenes the visitor did not pass on the way start from their beginning. */
   cuts = 0
-  /** The opening plays by its own clock. It turns the scroll (in pixels) into its place in the story (in screens). */
+  /** The opening is told faster than one screen of story per screen of scroll. It turns the scroll (in pixels) into its place in the story (in screens). */
   story: ((y: number, dt: number) => number) | null = null
   /** Where that story is now, in the pixels it would take if it followed the scroll one to one. */
   private told = 0
@@ -240,7 +240,6 @@ export class Director {
   private jump(y: number) {
     if (this.lenis) this.lenis.scrollTo(y, { immediate: true, force: true })
     else scrollTo(0, y)
-    this.guide.clear()
     this.y = y
   }
 
@@ -311,13 +310,6 @@ export class Director {
     const c = main.querySelector('[data-disc="end"]') as HTMLElement | null
     const foot = document.documentElement.scrollHeight - vh
     this.end = c ? { T: this.top(c), H: c.offsetHeight, h: this.top(c.querySelector('h2')!) - foot } : null
-    // Pinned sections, and the ways between them. The contact has no pin: its way starts where the gold circle rises.
-    const pins = [...main.querySelectorAll<HTMLElement>('[data-pin]')]
-    const rise = main.querySelector('[data-end]')
-    const screen = pins[0]?.querySelector<HTMLElement>('.hold')?.offsetHeight ?? vh
-    this.guide.screen = screen
-    this.guide.gaps = pins.slice(1).map((p, i): [number, number] => [this.top(pins[i]) + pins[i].offsetHeight - screen, this.top(p) + screen * 0.02])
-    if (rise) this.guide.gaps.push([this.top(rise), document.documentElement.scrollHeight - innerHeight])
     this.lead?.measure(this.top)
     this.engine?.size(this.vw, vh, this.ratio)
     this.dirty = true
@@ -416,11 +408,10 @@ export class Director {
     this.lenis?.destroy()
     this.lenis = null
     if (!v) {
-      this.lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, syncTouch: true, smoothKeyboard: true, virtualScroll: this.guide.steer })
+      this.lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothKeyboard: true, virtualScroll: this.guide.steer })
       this.lenis.on('scroll', ScrollTrigger.update)
     }
     this.guide.lenis = this.lenis
-    this.guide.clear()
     this.dirty = true
   }
 
@@ -435,7 +426,6 @@ export class Director {
     const dt = Math.min(0.1, (now - this.last) / 1000 || 0.016)
     this.last = now
     this.lenis?.raf(now)
-    this.guide.step(dt)
     const m = this.pointer
     const ease = (k: number) => 1 - Math.exp(-dt * k)
     if (now - m.at > 1400) m.tp = 0

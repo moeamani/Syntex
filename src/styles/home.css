@@ -83,12 +83,12 @@
 
 /* ------------------------------------------------------------------ steps */
 /* They lie on top of the opening and stay out of sight until its light is all open. */
-.steps { height: 160svh; transition: opacity 0.7s; }
+.steps { height: 260svh; transition: opacity 0.5s; }
 .calm .steps { height: 280svh; }
 .opening:not([data-open='1']) + .steps { opacity: 0; pointer-events: none; transition-duration: 0.15s; }
 .steps .hold { display: grid; grid-template-rows: auto auto minmax(0, 1fr); padding: clamp(20px, 4svh, 48px) 0 104px; }
 .rail { position: relative; height: 84px; }
-.rail ol { --gap: clamp(200px, 29vw, 460px); position: absolute; left: 50%; top: 0; transform: translateX(calc(var(--p, 0) * var(--gap) * -1)); transition: transform 1.6s cubic-bezier(0.6, 0, 0.2, 1); }
+.rail ol { --gap: clamp(200px, 29vw, 460px); position: absolute; left: 50%; top: 0; transform: translateX(calc(var(--p, 0) * var(--gap) * -1)); transition: transform 1.25s cubic-bezier(0.6, 0, 0.2, 1); }
 [dir='rtl'] .rail ol { transform: translateX(calc(var(--p, 0) * var(--gap))); }
 .rail li { position: absolute; left: calc(var(--i) * var(--gap)); translate: -50% 0; }
 [dir='rtl'] .rail li { left: calc(var(--i) * var(--gap) * -1); }
@@ -100,18 +100,18 @@
 /* The way to the next logo fills up when the next step comes. */
 .rail li::before, .rail li::after { content: ''; position: absolute; top: 25px; inset-inline-start: calc(50% + 42px); width: calc(var(--gap) - 84px); height: 2px; background: radial-gradient(circle, #12121240 1px, transparent 1.4px) 0 0/9px 2px; }
 .rail li:last-child::before { width: 100vw; }
-.rail li::after { background-image: radial-gradient(circle, #121212 1px, transparent 1.4px); clip-path: inset(0 100% 0 0); transition: clip-path 1.4s cubic-bezier(0.6, 0, 0.2, 1); }
+.rail li::after { background-image: radial-gradient(circle, #121212 1px, transparent 1.4px); clip-path: inset(0 100% 0 0); transition: clip-path 1.05s cubic-bezier(0.6, 0, 0.2, 1); }
 [dir='rtl'] .rail li::after { clip-path: inset(0 0 0 100%); }
 .rail li.past::after { clip-path: inset(0); }
 .rail li:last-child::after { display: none; }
 .ask { position: relative; display: grid; justify-items: center; text-align: center; margin-top: 2svh; padding-inline: var(--gut); }
-.ask h2 { grid-area: 1/1; max-width: 21em; opacity: 0; visibility: hidden; translate: 0 34px; transition: opacity 0.5s, translate 0.8s, visibility 0s 0.5s; }
+.ask h2 { grid-area: 1/1; max-width: 21em; opacity: 0; visibility: hidden; translate: 0 34px; transition: opacity 0.35s, translate 0.55s, visibility 0s 0.4s; }
 .ask h2.past { translate: 0 -34px; }
-.ask h2.on { opacity: 1; visibility: visible; translate: 0 0; transition: opacity 0.9s 0.35s, translate 1.3s 0.3s var(--ease-out); }
+.ask h2.on { opacity: 1; visibility: visible; translate: 0 0; transition: opacity 0.7s 0.2s, translate 1s 0.15s var(--ease-out); }
 .ask h2 span { display: block; }
 .demo { position: relative; width: min(1040px, 100vw - 2 * var(--gut)); margin: 3.5svh auto 0; min-height: 0; }
 .scene { position: absolute; inset: 0; }
-.mail, .app { position: absolute; inset-inline: 0; margin-inline: auto; transition: opacity 0.8s, translate 1.4s var(--ease-out), scale 1.4s var(--ease-out); }
+.mail, .app { position: absolute; inset-inline: 0; margin-inline: auto; transition: opacity 0.6s, translate 1.05s var(--ease-out), scale 1.05s var(--ease-out); }
 .mail { width: min(620px, 100%); min-height: 220px; padding: 26px 28px 84px; border-radius: 20px; background: #fff; box-shadow: 0 30px 70px #00000021; }
 .to { color: #6b6d67; font-size: 15px; padding-bottom: 14px; border-bottom: 1px solid #00000014; }
 .to b { color: #121212; font-weight: 500; margin-inline-start: 6px; }
@@ -120,18 +120,18 @@
 .up { position: absolute; inset-inline-end: 22px; bottom: 22px; width: 44px; height: 44px; border-radius: 50%; background: var(--color-gold); display: grid; place-items: center; }
 .up svg { width: 20px; fill: none; stroke: #121212; stroke-width: 2; }
 .steps:not([data-at='0']) .mail { opacity: 0; translate: 0 -60px; scale: 0.94; }
-.app { inset-block: 0; max-height: 470px; border-radius: 20px; border: 1px solid transparent; display: grid; grid-template-rows: 0px minmax(0, 1fr); transition: opacity 0.9s 0.2s, translate 1.4s 0.2s var(--ease-out), background 1s, box-shadow 1s, grid-template-rows 1.2s var(--ease-out); }
+.app { inset-block: 0; max-height: 470px; border-radius: 20px; border: 1px solid transparent; display: grid; grid-template-rows: 0px minmax(0, 1fr); transition: opacity 0.6s 0.1s, translate 1.05s 0.1s var(--ease-out), background 0.7s, box-shadow 0.7s, grid-template-rows 0.85s var(--ease-out); }
 .steps[data-at='0'] .app { opacity: 0; translate: 0 70px; }
 .steps[data-at='3'] .app { background: #fff; border-color: #00000014; box-shadow: 0 30px 80px #00000026; grid-template-rows: 46px minmax(0, 1fr); }
 .tab { overflow: hidden; display: grid; place-items: center; font-size: 14px; color: #5c5e57; }
 .tab span { background: #0000000d; border-radius: 99px; padding: 2px 18px; }
-.cards { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 14px; min-height: 0; transition: padding 1.2s var(--ease-out); }
+.cards { display: grid; grid-template-columns: 1fr 1.7fr 1fr; gap: 14px; min-height: 0; transition: padding 0.85s var(--ease-out); }
 .steps[data-at='3'] .cards { padding: 4px 16px 16px; }
-.cards > div { border: 1.5px dashed #00000038; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; font-size: 16px; line-height: 1.5; transition: background 1s, border-color 1s; }
+.cards > div { border: 1.5px dashed #00000038; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; font-size: 16px; line-height: 1.5; transition: background 0.7s, border-color 0.7s; }
 .steps:is([data-at='2'], [data-at='3']) .cards > div { background: #fff; border: 1.5px solid #00000014; }
 .cards h4 { font-size: 14px; color: #5c5e57; font-weight: 500; }
 .cards :is(h4, p:not(.act)) { position: relative; width: fit-content; }
-.cards :is(h4, p:not(.act))::after { content: ''; position: absolute; inset: 0.2em 0; border-radius: 6px; background: #d9d8d2; opacity: 0; transition: opacity 0.9s; }
+.cards :is(h4, p:not(.act))::after { content: ''; position: absolute; inset: 0.2em 0; border-radius: 6px; background: #d9d8d2; opacity: 0; transition: opacity 0.6s; }
 .steps:is([data-at='0'], [data-at='1']) .cards :is(h4, p:not(.act))::after { opacity: 1; }
 .steps:is([data-at='0'], [data-at='1']) .cards :is(h4, p) { color: transparent; }
 .c1 p { padding: 9px 12px; border-radius: 10px; }
